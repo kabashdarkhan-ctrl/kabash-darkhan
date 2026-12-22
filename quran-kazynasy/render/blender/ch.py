@@ -147,8 +147,8 @@ def head(par,o,st):
     if not o.get('wrap'):
         d=(v-C)/CR;d/=np.linalg.norm(d,axis=1)[:,None];fr=-d[:,1]/np.maximum(np.hypot(d[:,0],d[:,1]),1e-3);th=np.where(fr>0,.0+.5*np.clip(fr*1.35,0,1)**1.3,.0+.5*fr);w=((d[:,2]>th+rng.normal(0,.015,len(v)))&(np.abs(v[:,0])<.89)&(v[:,2]>-.35)).astype(float)
         n=st.get('nh',26000);r,_=sample(v,f,w,n);cur=o.get('curly');dd=(r-C)/CR;fz=np.clip(-dd[:,1],0,1)
-        L=(rng.uniform(.75,1.1,n)*(.46+.14*fz)*o.get('len',1))*(1.25 if cur else 1);P=grow(r,L,dict(lift=.10 if cur else .05,part=o.get('part',.8),quiff=.05 if cur else .15,grav=.55 if cur else 1.25),14 if cur else 10);P=clump(P,520 if cur else 620,.80 if cur else .58,.055 if cur else .006,2.6 if cur else .8)
-        strands('hair',P,.0056 if cur else .0046,hm,g)
+        L=(rng.uniform(.75,1.1,n)*(.46+.14*fz)*o.get('len',1))*(1.25 if cur else 1);P=grow(r,L,dict(lift=.10 if cur else .05,part=o.get('part',.8),quiff=.05 if cur else .15,grav=.55 if cur else 1.25),14 if cur else 10);P=P if st.get('hr',1)>3 else clump(P,520 if cur else 620,.80 if cur else .58,.055 if cur else .006,2.6 if cur else .8)
+        strands('hair',P,.0056*st.get('hr',1) if cur else .0046*st.get('hr',1),hm,g)
     return g
 # ---------- body
 def lathe(name,prof,mat,a0=0,a1=6.2832,na=260,nz=150,fold=lambda t,a,z:0,gap=None,par=None,thick=0,yr=.76):

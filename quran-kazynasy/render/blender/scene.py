@@ -2,13 +2,45 @@ import sys,time;sys.path.insert(0,'.')
 from ch import *
 a=sys.argv[1:];style,shot,spp,W=a[0],a[1],int(a[2]),int(a[3])
 bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene
-NIGHT=style=='D';ST={'D':dict(eye=1.12,hs=.262,hz=1.50,lash=1.1,open=.94),'A':dict(eye=1.12,hs=.262,hz=1.50,lash=1.1,open=.94),            # feature-film family look
+NIGHT=style=='D';ST={'E':dict(eye=1.2,hs=.42,hz=1.635,lash=1.1,open=.96),'F':dict(eye=1.05,hs=.285,hz=1.52,lash=0.01,open=.96,hr=7,nh=1500),'G':dict(eye=1.15,hs=.30,hz=1.535,lash=.6,open=.95,hr=6,nh=2600),'H':dict(eye=1.12,hs=.262,hz=1.50,lash=1.1,open=.94),'I':dict(eye=.95,hs=.275,hz=1.51,lash=0.01,open=.95,hr=8,nh=1200),'D':dict(eye=1.12,hs=.262,hz=1.50,lash=1.1,open=.94),'A':dict(eye=1.12,hs=.262,hz=1.50,lash=1.1,open=.94),            # feature-film family look
     'B':dict(eye=.80,hs=.178,hz=1.415,lash=.7,open=.84),                # near-realistic proportions
     'C':dict(eye=1.05,hs=.275,hz=1.51,felt=True,open=1.)}[style]        # felt puppets
 ST['res']=150 if W>900 else 120
 P=[dict(skin='#c98f66',iris='#6a3d1c',mel=.93,tunic='#e9dcc0',cloak='#1f6a4c',seed=1,s=1.0,laugh=1.,arms=[None,[(.172,0,1.135),(.355,-.05,.955),(.44,-.13,1.16)]],curl=[.35,.12],part=.8,len=1.0,gaze=(.16,0),hrot=(0,0,.1)),
    dict(skin='#b57a50',iris='#4d6a3c',mel=.97,tunic='#d9b98a',cloak='#2c4a8c',seed=2,s=.9,laugh=.75,arms=[None,[(.172,0,1.135),(.29,-.04,.94),(.125,-.235,.965)]],curl=[.35,.8],part=-.7,len=.9,bag=True,smile=1.25,nose=.9),
    dict(skin='#8a5636',iris='#4a2814',mel=.86,red=.6,tunic='#eee3cf',cloak='#a8402a',seed=3,s=1.03,arms=[[(.172,0,1.135),(.31,-.05,.93),(.40,-.17,1.03)],None],curl=[.2,.35],curly=True,jaw=1.08,gaze=(-.16,0),hrot=(0,0,-.1))]
+import ch
+def setm(k,f): setattr(ch,k,f);globals()[k]=f
+def clay(col,vc=False,big=1.):
+    m,t,b=nt('clay');b.inputs['Roughness'].default_value=.5;b.inputs['Subsurface Weight'].default_value=.15;b.inputs['Subsurface Scale'].default_value=.02
+    c=N(t,'ShaderNodeTexCoord');geo=N(t,'ShaderNodeNewGeometry');n=N(t,'ShaderNodeTexNoise',_Scale=9/big,_Detail=2);w=N(t,'ShaderNodeTexWave',_Scale=70/big,_Distortion=14,_Detail=1);w.inputs['Detail Scale'].default_value=.12
+    for q in(n,w): t.links.new(geo.outputs['Position'],q.inputs['Vector'])
+    b1=N(t,'ShaderNodeBump',_Strength=.55,_Distance=.03*big);b2=N(t,'ShaderNodeBump',_Strength=.16,_Distance=.003*big);t.links.new(n.outputs[0],b1.inputs['Height']);t.links.new(w.outputs[1],b2.inputs['Height']);t.links.new(b1.outputs[0],b2.inputs['Normal']);t.links.new(b2.outputs[0],b.inputs['Normal'])
+    if vc: a_=N(t,'ShaderNodeAttribute',attribute_name='Col');t.links.new(a_.outputs['Color'],b.inputs['Base Color'])
+    else: varcol(t,b,c,n,col,.07)
+    return m
+def pastel(h,k=.34): 
+    q=[int(h[i:i+2],16) for i in(1,3,5)];return '#%02x%02x%02x'%tuple(int(v*(1-k)+w*k) for v,w in zip(q,(255,238,232)))
+def toy(col,vc=False,k=.34):
+    m,t,b=nt('toy');b.inputs['Roughness'].default_value=.38;b.inputs['Coat Weight'].default_value=.35;b.inputs['Coat Roughness'].default_value=.2;b.inputs['Subsurface Weight'].default_value=.2;b.inputs['Subsurface Scale'].default_value=.02
+    if vc: a_=N(t,'ShaderNodeAttribute',attribute_name='Col');t.links.new(a_.outputs['Color'],b.inputs['Base Color'])
+    else: b.inputs['Base Color'].default_value=lin(pastel(col,k))+[1]
+    return m
+def woodm(col,vc=False,tint=.55):
+    m,t,b=nt('wood');b.inputs['Roughness'].default_value=.42;b.inputs['Coat Weight'].default_value=.25;b.inputs['Coat Roughness'].default_value=.25
+    g_=N(t,'ShaderNodeTexCoord');mp=N(t,'ShaderNodeMapping');mp.inputs['Scale'].default_value=(9,9,1.1);t.links.new(g_.outputs['Object'],mp.inputs['Vector']);n=N(t,'ShaderNodeTexNoise',_Scale=2.2,_Detail=9);n.inputs['Distortion'].default_value=1.4;t.links.new(mp.outputs[0],n.inputs['Vector'])
+    rp=N(t,'ShaderNodeValToRGB');rp.color_ramp.elements[0].position=.36;rp.color_ramp.elements[1].position=.64;rp.color_ramp.elements[0].color=(.42,.36,.3,1);rp.color_ramp.elements[1].color=(1,1,1,1);t.links.new(n.outputs[0],rp.inputs[0])
+    mx=N(t,'ShaderNodeVectorMath',operation='MULTIPLY');t.links.new(rp.outputs[0],mx.inputs[0])
+    if vc: a_=N(t,'ShaderNodeAttribute',attribute_name='Col');t.links.new(a_.outputs['Color'],mx.inputs[1])
+    else: mx.inputs[1].default_value=lin(col)[:3]
+    t.links.new(mx.outputs[0],b.inputs['Base Color']);bp=N(t,'ShaderNodeBump',_Strength=.25,_Distance=.004);t.links.new(n.outputs[0],bp.inputs['Height']);t.links.new(bp.outputs[0],b.inputs['Normal']);return m
+HC={.93:'#1d1512',.97:'#15100f',.86:'#33190e'}
+if style in 'FGI':
+    MATF={'F':clay,'G':toy,'I':woodm}[style]
+    setm('skinmat',lambda:MATF(None,True));setm('cloth',lambda col,sc=1.,felt=False:MATF(col));setm('hairmat',lambda mel,red=.4,rough=.28:(toy(HC.get(mel,'#3a2418'),False,.06) if style=='G' else MATF(HC.get(mel,'#1d1512'))))
+    pl=ch.plain;setm('plain',lambda col,rough=.6,scale=20,bump=.3,amt=.25,dist=.01:(clay(col,big=5 if rough>.89 else 1) if style=='F' else toy(col) if style=='G' else woodm(col)) )
+if style=='E':
+    for p_ in P: p_['s']*=.78
 def boxm(l,sz,mat,bev=.05):
     bpy.ops.mesh.primitive_cube_add(size=1,location=l);o=bpy.context.object;o.scale=sz;bpy.ops.object.transform_apply(location=False,rotation=False);b=o.modifiers.new('b','BEVEL');b.width=bev;b.segments=4;o.data.materials.append(mat);o.data.shade_smooth();return o
 walls=[plain(c,.92,3.,.5,.2,.05) for c in('#d8b98c','#c9a272','#e2cba4','#b98d60')];wood=plain('#5a3a22',.7,14,.5);dark=plain('#1c120c',.9)
@@ -78,6 +110,16 @@ if NIGHT:
     sk.sun_elevation=math.radians(3);sk.sun_rotation=math.radians(25);bg.inputs[1].default_value=.26
     for o in [o for o in bpy.data.objects if o.type=='LIGHT']: bpy.data.objects.remove(o)
     L('SUN',(3,9,2.6),(0,0,1),5.5,(1,.5,.2),.02);L('AREA',(-1.6,-2.6,2.0),(0,0,1.25),42,(1,.62,.36),1.);L('AREA',(2.6,-2,2.4),(0,0,1.2),18,(.5,.62,1),2.)
+if style=='H':
+    nt_.links.remove(bg.inputs[0].links[0]);bg.inputs[0].default_value=(.035,.075,.22,1);bg.inputs[1].default_value=.55
+    tc=nt_.nodes.new('ShaderNodeTexCoord');vo=nt_.nodes.new('ShaderNodeTexVoronoi');vo.inputs['Scale'].default_value=230;rp=nt_.nodes.new('ShaderNodeValToRGB');rp.color_ramp.elements[0].position=.05;rp.color_ramp.elements[0].color=(9,8.5,7,1);rp.color_ramp.elements[1].position=.12;rp.color_ramp.elements[1].color=(.035,.075,.22,1);nt_.links.new(tc.outputs['Generated'],vo.inputs['Vector']);nt_.links.new(vo.outputs['Distance'],rp.inputs[0]);nt_.links.new(rp.outputs[0],bg.inputs[0])
+    for o in [o for o in bpy.data.objects if o.type=='LIGHT']: bpy.data.objects.remove(o)
+    L('SUN',(-4,5,8),(0,0,1),.55,(.45,.6,1),.02);L('AREA',(.9,-2.6,1.7),(0,0,1.35),95,(1,.66,.4),.8);L('AREA',(-2.4,-1.8,2.2),(0,0,1.2),30,(.5,.65,1),1.5);L('AREA',(0,2.2,2.6),(0,0,1.4),45,(.5,.65,1),1.)
+    em,et,eb=nt('glow');eb.inputs['Emission Color'].default_value=(1,.5,.16,1);eb.inputs['Emission Strength'].default_value=9
+    for x,y,z in((-1.32,1.5,1.95),(1.34,2.6,1.95),(-1.3,5,2.0),(1.3,6.5,2.0),(-1.25,9,2.),(1.28,11,2.)):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=16,radius=.085,location=(x,y,z));bpy.context.object.scale=(1,1,1.35);bpy.context.object.data.materials.append(em);boxm((x,y,z+.15),(.13,.13,.05),dark,.01);boxm((x,y,z-.14),(.12,.12,.04),dark,.01);boxm((x,y,z+.5),(.015,.015,.65),dark,.003)
+        d=bpy.data.lights.new('p','POINT');d.energy=26;d.color=(1,.55,.22);d.shadow_soft_size=.1;o=bpy.data.objects.new('p',d);bpy.context.collection.objects.link(o);o.location=(x*.86,y-.12,z)
+if style=='G': bg.inputs[1].default_value=.24
 r=S.render;r.engine='CYCLES';cy=S.cycles;cy.device='CPU';cy.samples=spp;cy.use_adaptive_sampling=True;cy.adaptive_threshold=.03;cy.max_bounces=6;cy.use_denoising=True
 try:cy.denoiser='OPENIMAGEDENOISE'
 except Exception as e:print('dn',e)
