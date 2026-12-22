@@ -1,8 +1,9 @@
 import sys,time;sys.path.insert(0,'.')
 from ch import *
+from doll import glow
 a=sys.argv[1:];style,shot,spp,W=a[0],a[1],int(a[2]),int(a[3])
 bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene
-NIGHT=style=='D';ST={'E':dict(eye=1.2,hs=.42,hz=1.635,lash=1.1,open=.96),'F':dict(eye=1.05,hs=.285,hz=1.52,lash=0.01,open=.96,hr=7,nh=1500),'G':dict(eye=1.15,hs=.30,hz=1.535,lash=.6,open=.95,hr=6,nh=2600),'H':dict(eye=1.12,hs=.262,hz=1.50,lash=1.1,open=.94),'I':dict(eye=.95,hs=.275,hz=1.51,lash=0.01,open=.95,hr=8,nh=1200),'D':dict(eye=1.12,hs=.262,hz=1.50,lash=1.1,open=.94),'A':dict(eye=1.14,hs=.30,hz=1.505,lash=.5,open=.89),            # feature-film family look
+NIGHT=style=='D';ST={'N':dict(eye=1,hs=.27,hz=1.37),'E':dict(eye=1.2,hs=.42,hz=1.635,lash=1.1,open=.96),'F':dict(eye=1.05,hs=.285,hz=1.52,lash=0.01,open=.96,hr=7,nh=1500),'G':dict(eye=1.15,hs=.30,hz=1.535,lash=.6,open=.95,hr=6,nh=2600),'H':dict(eye=1.12,hs=.262,hz=1.50,lash=1.1,open=.94),'I':dict(eye=.95,hs=.275,hz=1.51,lash=0.01,open=.95,hr=8,nh=1200),'D':dict(eye=1.12,hs=.262,hz=1.50,lash=1.1,open=.94),'A':dict(eye=1.14,hs=.30,hz=1.505,lash=.5,open=.89),            # feature-film family look
     'B':dict(eye=.80,hs=.178,hz=1.415,lash=.7,open=.84),                # near-realistic proportions
     'C':dict(eye=1.05,hs=.275,hz=1.51,felt=True,open=1.)}[style]        # felt puppets
 ST['res']=(200 if shot.startswith('close') else 165) if W>900 else 130
@@ -85,9 +86,19 @@ for sd,y,c in((-1,2.6,'#b5402c'),(1,3.6,'#2f7f86'),(-1,7.5,'#d79a34')):
     for k in range(26): bpy.ops.mesh.primitive_uv_sphere_add(segments=20,ring_count=12,radius=random.uniform(.06,.085),location=(sd*random.uniform(1.42,2.05),y+random.uniform(.25,1.75),.97+random.uniform(0,.06)));bpy.context.object.data.materials.append(walls[0] if 0 else (o1 if k%2 else o2) if 'o1' in globals() else leaf);bpy.context.object.data.shade_smooth()
 WHO={'close':0,'close2':1,'close3':2}.get(shot);solo=WHO is not None
 pos=[(-.74,.05,0),(.02,.12,0),(.78,.02,0)];rz=[.32,0,-.32]
+if style=='N':
+    from doll import doll
+    o1_=[dict(tunic='#f3e8d6',cloak='#1c5c46',seed=1,s=1.,hat='wrap',hatc='#f0e2c4',belt='#7a4c2c',gaze=(.10,0),hrot=(0,.05,.12),arms=[None,[(.30,-.04,.83),(.36,-.14,1.0)]],hdir=[None,(.1,-.05,1)],curl=[.35,.08]),
+         dict(tunic='#ecd9b6',cloak='#264a88',seed=2,s=.88,hat='cap',hatc='#274070',hat2='#e2c27a',bag=True,belt='#6b4527',gaze=(0,.02),arms=[None,[(.245,-.06,.80),(.12,-.235,.80)]],curl=[.35,.6]),
+         dict(tunic='#f6ecdc',cloak='#9a3524',seed=3,s=1.03,hat='tail',hatc='#bd8526',gaze=(-.10,0),hrot=(0,-.05,-.12),arms=[[(.29,-.05,.80),(.34,-.17,.88)],None],palm=[(.25,-.35,1),None],curl=[.12,.35])]
+    pos=[(-.72,.05,0),(.02,-.05,0),(.74,.03,0)]
+    for i in ([WHO] if solo else range(3)): doll(o1_[i],(0,0,0) if solo else pos[i],.1 if solo else rz[i])
+    if not solo:
+        for (x,y,a_),c in zip(((-.8,5.6,.4),(.8,7.4,-2.8)),('#a8794c','#7a6a9c')): doll(dict(tunic='#eadcc4',cloak=c,seed=y,hat='wrap',hatc='#e9dcc0'),(x,y,0),a_)
+    P=[dict(s=k) for k in(1.,.88,1.03)]
 t0=time.time()
-for i in ([WHO] if solo else range(3)): person(P[i],ST,pos[i] if not solo else (0,0,0),rz[i] if not solo else .1)
-if not solo:
+for i in [] if style=='N' else ([WHO] if solo else range(3)): person(P[i],ST,pos[i] if not solo else (0,0,0),rz[i] if not solo else .1)
+if not solo and style!='N':
     for (x,y,a_),c in zip(((-.75,6.2,.5),(.85,8.2,-2.8),(-.2,10.5,2.6)),('#8a6a4a','#5f4f7f','#3f7272')): person(dict(P[int(y)%3],cloak=c,seed=int(y*3),hrot=(0,0,0),laugh=None,bag=False),dict(ST,res=70,nh=5000,felt=False),(x,y,0),a_)
 print('built',round(time.time()-t0,1))
 # light
@@ -119,6 +130,16 @@ if style=='H':
     for x,y,z in((-1.32,1.5,1.95),(1.34,2.6,1.95),(-1.3,5,2.0),(1.3,6.5,2.0),(-1.25,9,2.),(1.28,11,2.)):
         bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=16,radius=.085,location=(x,y,z));bpy.context.object.scale=(1,1,1.35);bpy.context.object.data.materials.append(em);boxm((x,y,z+.15),(.13,.13,.05),dark,.01);boxm((x,y,z-.14),(.12,.12,.04),dark,.01);boxm((x,y,z+.5),(.015,.015,.65),dark,.003)
         d=bpy.data.lights.new('p','POINT');d.energy=26;d.color=(1,.55,.22);d.shadow_soft_size=.1;o=bpy.data.objects.new('p',d);bpy.context.collection.objects.link(o);o.location=(x*.86,y-.12,z)
+if style=='N':
+    for o in [o for o in bpy.data.objects if o.type=='LIGHT']: bpy.data.objects.remove(o)
+    sk.sun_elevation=math.radians(7);bg.inputs[1].default_value=.30
+    L('SUN',(-4,-3.2,2.9),(0,0,1),2.7,(1,.64,.38),.06);L('AREA',(2.2,-3,2.4),(0,0,1.1),26,(1,.74,.55),2.2);L('AREA',(-1.8,2.6,2.8),(0,0,1.3),95,(1,.66,.40),1.4)
+    em=glow((1,.55,.2),14)
+    for x,y,z in((-1.32,1.5,1.95),(1.34,2.6,1.95),(-1.3,5,2.),(1.3,6.5,2.),(-1.25,9,2.),(1.28,11,2.)):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=16,radius=.08,location=(x,y,z));bpy.context.object.scale=(1,1,1.3);bpy.context.object.data.materials.append(em)
+        for dz,w_ in((.13,.13),(-.12,.12)): boxm((x,y,z+dz),(w_,w_,.04),dark,.01)
+        for ax_,ay_ in((-1,-1),(1,-1),(1,1),(-1,1)): boxm((x+ax_*.055,y+ay_*.055,z),(.01,.01,.24),dark,.002)
+        boxm((x,y,z+.45),(.012,.012,.62),dark,.003);d=bpy.data.lights.new('p','POINT');d.energy=22;d.color=(1,.6,.28);d.shadow_soft_size=.1;o=bpy.data.objects.new('p',d);bpy.context.collection.objects.link(o);o.location=(x*.85,y-.15,z)
 if style=='G': bg.inputs[1].default_value=.24
 r=S.render;r.engine='CYCLES';cy=S.cycles;cy.device='CPU';cy.samples=spp;cy.use_adaptive_sampling=True;cy.adaptive_threshold=.03;cy.max_bounces=6;cy.use_denoising=True
 try:cy.denoiser='OPENIMAGEDENOISE'
