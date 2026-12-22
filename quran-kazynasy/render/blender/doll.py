@@ -33,20 +33,34 @@ def band(par,mat,z0,z1,off0,off1,tilt=0,seed=0,wr=.0,thick=.016,close=False):
             a=j/m*6.2832;w=1+o_+wr*math.sin(k*17+a*2+seed)*.5+wr*math.sin(a*3+k*9+seed);V.append((HR[0]*c*math.cos(a)*w,HR[1]*c*math.sin(a)*w,HR[2]*z*(1+o_)))
     F=[(i*m+j,i*m+(j+1)%m,(i+1)*m+(j+1)%m,(i+1)*m+j) for i in range(n-1) for j in range(m)]
     o=poly('band',np.array(V),np.array(F),mat,par=par);o.rotation_euler=(tilt,0,0);s=o.modifiers.new('t','SOLIDIFY');s.thickness=thick;s.offset=1;b=o.modifiers.new('b','BEVEL');b.width=.005;b.segments=3;return o
+DOLLS=[]
+def patchv(cx,cz,rx,rz,lift=1.006):
+    a=np.tile(np.arange(56)/56*6.2832,11);k=np.repeat(np.arange(11)/10,56);az=cx+rx*k*np.cos(a);el=cz+rz*k*np.sin(a);e=lift-.006*(k>.95);return np.stack([HR[0]*np.sin(az)*np.cos(el)*e,-HR[1]*np.cos(az)*np.cos(el)*e,HR[2]*np.sin(el)*e],1).astype('f4')
+def setmitt(m,loc,d,palm,side,sc=.115):
+    from mathutils import Matrix
+    z=-Vector(d).normalized();y=-Vector(palm);y=(y-z*y.dot(z)).normalized();x=y.cross(z);m.matrix_local=Matrix.Translation(loc)@Matrix((x,y,z)).transposed().to_4x4()@Matrix.Scale(sc,4)
+def arm(D_,i,elbow,wrist,hdir,palm):
+    g,cm,tm=D_['g'],D_['cm'],D_['tm'];q=(-1,1)[i]
+    for ob in D_['arm'][i]: me=ob.data;bpy.data.objects.remove(ob);bpy.data.meshes.remove(me)
+    p=[(q*.10,0,1.0),(q*.165,0,.965),(q*elbow[0],elbow[1],elbow[2]),(q*wrist[0],wrist[1],wrist[2])];a=tube('sleeve',p,[.055,.078,.072,.074,.092],cm,g,.03,D_['ph']+i*3,na=36,n=64)
+    d=(Vector(p[-1])-Vector(p[-2])).normalized();e0=Vector(p[-1])-d*.05;b=tube('cuff',[e0,e0+d*.035,e0+d*.075],[.062,.064,.066],tm,g,.0,0,na=36,n=12);D_['arm'][i]=[a,b];setmitt(D_['mitt'][i],Vector(p[-1])+d*.012,hdir,palm,-q)
+def eyes(D_,gx,gz,bl):
+    for q,e in zip((-1,1),D_['eyes']): e.data.vertices.foreach_set('co',patchv(q*.315+gx,-.10+gz,.158*(1+.12*(1-bl)),.235*max(bl,.07)).ravel());e.data.update()
 def doll(o,loc,rz):
+    D_=dict(o=o,arm=[[],[]],mitt=[],eyes=[]);DOLLS.append(D_)
     g=bpy.data.objects.new('p',None);bpy.context.collection.objects.link(g);g.location=loc;g.rotation_euler=(0,0,rz);g.scale=(o.get('s',1),)*3;ph=o.get('seed',0);body=matte('#eee0cf')
     def fold(k):
         def f(t,a,z):
             low=np.clip((.72-z)/.7,0,1);return k*low**.9*(.055*np.sin(6*a+ph)+.035*np.sin(11*a+ph*2+z*2)+.012*np.sin(19*a+ph))
         return f
-    tm=cloth(o['tunic'],1.4);cm=cloth(o['cloak'],1.2)
+    tm=cloth(o['tunic'],1.4);cm=cloth(o['cloak'],1.2);D_.update(g=g,cm=cm,tm=tm,ph=ph,loc=loc,rz=rz)
     lathe('tunic',[(.05,.275,.86),(.3,.24,.86),(.6,.205,.84),(.8,.185,.82),(.95,.165,.8),(1.03,.12,.86),(1.07,.085,.95),(1.095,.08,.98)],tm,fold=fold(1),par=g,thick=.01)
     lathe('cloak',[(.075,.335,.88),(.35,.285,.88),(.65,.24,.87),(.85,.215,.86),(.97,.188,.85),(1.04,.142,.9),(1.085,.112,1.),(1.115,.105,1.02)],cm,fold=lambda t,a,z:fold(1.1)(t,a+.7,z),gap=lambda z:.36+.22*np.clip((.95-z)/.9,0,1)+.02*math.sin(z*8+ph),par=g,thick=.017)
     if o.get('belt'): lathe('belt',[(.66,.206,.86),(.675,.216,.86),(.725,.212,.86),(.74,.2,.86)],plain(o['belt'],.6,30,.3),par=g,nz=16,thick=.012)
     for i,q in enumerate((-1,1)):
         ar=o.get('arms',[None,None])[i] or [(.235,.01,.80),(.215,-.10,.60)];p=[(q*.10,0,1.0),(q*.165,0,.965)]+[(q*a,b,c) for a,b,c in ar]
-        tube('sleeve',p,[.055,.078,.072,.074,.092],cm,g,.03,ph+i*3);d=Vector(p[-1])-Vector(p[-2]);D=d.normalized();e0=Vector(p[-1])-D*.05;tube('cuff',[e0,e0+D*.035,e0+D*.075],[.062,.064,.066],tm,g,.0,ph,n=20)
-        up=D.z>.3;pd=o.get('palm',[None,None])[i] or ((0,-1,.1) if up else (-q,-.25,0));mitt(g,Vector(p[-1])+D*.012,Vector(o.get('hdir',[None,None])[i] or D),pd,-q,body,o.get('curl',[.35,.35])[i])
+        s1=tube('sleeve',p,[.055,.078,.072,.074,.092],cm,g,.03,ph+i*3);d=Vector(p[-1])-Vector(p[-2]);D=d.normalized();e0=Vector(p[-1])-D*.05;s2=tube('cuff',[e0,e0+D*.035,e0+D*.075],[.062,.064,.066],tm,g,.0,ph,n=20);D_['arm'][i]=[s1,s2]
+        up=D.z>.3;pd=o.get('palm',[None,None])[i] or ((0,-1,.1) if up else (-q,-.25,0));D_['mitt'].append(mitt(g,Vector(p[-1])+D*.012,Vector(o.get('hdir',[None,None])[i] or D),pd,-q,body,o.get('curl',[.35,.35])[i]))
         v,f=iso(lambda P:smin(ell(P,(0,-.35,0),(.5,.72,.36)),ell(P,(0,.15,.1),(.42,.5,.42)),.25),(-.7,-1.3,-.45),(.7,.8,.7),40);sh=poly('foot',v,f,matte('#e9dccb') if not o.get('shoe') else plain(o['shoe'],.6,25,.3),par=g);sh.scale=(.14,)*3;sh.location=(q*.105,-.13,.05)
     if o.get('bag'):
         v,f=iso(lambda P:smin(ell(P,(0,0,0),(.8,.45,.85)),cap(P,(0,0,.7),(0,0,1.05),.3,.42),.2),(-1.2,-1,-1.2),(1.2,1,1.6),50);bg=poly('bag',v,f,cloth('#9a7045',.7),par=g);bg.scale=(.12,)*3;bg.location=(.30,-.04,.50)
@@ -54,9 +68,10 @@ def doll(o,loc,rz):
     lathe('neck',[(1.02,.07,1),(1.18,.066,1)],body,par=g,nz=8,na=48)
     h=bpy.data.objects.new('head',None);bpy.context.collection.objects.link(h);h.parent=g;h.location=(0,-.005,1.372);h.rotation_euler=o.get('hrot',(0,0,0))
     v,f=iso(lambda P:ell(P,(0,0,0),(1,1,1))+.02*np.clip(-P[...,2],0,1)*0,(-1.1,)*3,(1.1,)*3,90);hd=poly('headmesh',v*HR,f,body,par=h);md=hd.modifiers.new('s','SMOOTH');md.iterations=6
-    gz=o.get('gaze',(0,0));bl=o.get('blink',1.)
+    D_['h']=h;gz=o.get('gaze',(0,0));bl=o.get('blink',1.)
     ge=glow();
-    for q in(-1,1): patch(q*.315+gz[0],-.10+gz[1],.158,.235*bl,ge,h)
+    for q in(-1,1): D_['eyes'].append(patch(q*.315+gz[0],-.10+gz[1],.158,.235*bl,ge,h))
+    D_['ge']=ge
     hat=o.get('hat','cap');hm_=cloth(o['hatc'],1.6)
     if hat=='cap':
         band(h,hm_,.40,1,.035,.05,.12,close=True);st_=cloth(o.get('hat2','#e2c27a'),2.)
