@@ -2,13 +2,13 @@ import sys,time;sys.path.insert(0,'.')
 from ch import *
 a=sys.argv[1:];style,shot,spp,W=a[0],a[1],int(a[2]),int(a[3])
 bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene
-NIGHT=style=='D';ST={'E':dict(eye=1.2,hs=.42,hz=1.635,lash=1.1,open=.96),'F':dict(eye=1.05,hs=.285,hz=1.52,lash=0.01,open=.96,hr=7,nh=1500),'G':dict(eye=1.15,hs=.30,hz=1.535,lash=.6,open=.95,hr=6,nh=2600),'H':dict(eye=1.12,hs=.262,hz=1.50,lash=1.1,open=.94),'I':dict(eye=.95,hs=.275,hz=1.51,lash=0.01,open=.95,hr=8,nh=1200),'D':dict(eye=1.12,hs=.262,hz=1.50,lash=1.1,open=.94),'A':dict(eye=1.12,hs=.262,hz=1.50,lash=1.1,open=.94),            # feature-film family look
+NIGHT=style=='D';ST={'E':dict(eye=1.2,hs=.42,hz=1.635,lash=1.1,open=.96),'F':dict(eye=1.05,hs=.285,hz=1.52,lash=0.01,open=.96,hr=7,nh=1500),'G':dict(eye=1.15,hs=.30,hz=1.535,lash=.6,open=.95,hr=6,nh=2600),'H':dict(eye=1.12,hs=.262,hz=1.50,lash=1.1,open=.94),'I':dict(eye=.95,hs=.275,hz=1.51,lash=0.01,open=.95,hr=8,nh=1200),'D':dict(eye=1.12,hs=.262,hz=1.50,lash=1.1,open=.94),'A':dict(eye=1.14,hs=.30,hz=1.505,lash=.5,open=.89),            # feature-film family look
     'B':dict(eye=.80,hs=.178,hz=1.415,lash=.7,open=.84),                # near-realistic proportions
     'C':dict(eye=1.05,hs=.275,hz=1.51,felt=True,open=1.)}[style]        # felt puppets
-ST['res']=150 if W>900 else 120
-P=[dict(skin='#c98f66',iris='#6a3d1c',mel=.93,tunic='#e9dcc0',cloak='#1f6a4c',seed=1,s=1.0,laugh=1.,arms=[None,[(.172,0,1.135),(.355,-.05,.955),(.44,-.13,1.16)]],curl=[.35,.12],part=.8,len=1.0,gaze=(.16,0),hrot=(0,0,.1)),
-   dict(skin='#b57a50',iris='#4d6a3c',mel=.97,tunic='#d9b98a',cloak='#2c4a8c',seed=2,s=.9,laugh=.75,arms=[None,[(.172,0,1.135),(.29,-.04,.94),(.125,-.235,.965)]],curl=[.35,.8],part=-.7,len=.9,bag=True,smile=1.25,nose=.9),
-   dict(skin='#8a5636',iris='#4a2814',mel=.86,red=.6,tunic='#eee3cf',cloak='#a8402a',seed=3,s=1.03,arms=[[(.172,0,1.135),(.31,-.05,.93),(.40,-.17,1.03)],None],curl=[.2,.35],curly=True,jaw=1.08,gaze=(-.16,0),hrot=(0,0,-.1))]
+ST['res']=(200 if shot.startswith('close') else 165) if W>900 else 130
+P=[dict(skin='#c98f66',iris='#6a3d1c',mel=.93,tunic='#e9dcc0',cloak='#1f6a4c',seed=1,s=1.0,laugh=1.,arms=[None,[(.172,0,1.135),(.345,-.04,.945),(.40,-.15,1.13)]],curl=[.38,.10],hdir=[None,(.12,-.05,1)],part=.8,len=1.0,gaze=(.10,0),hrot=(0,0,.1)),
+   dict(skin='#bd8259',iris='#6b4a22',mel=.97,tunic='#d9b98a',cloak='#2c4a8c',seed=2,s=.88,band='#c9973f',laugh=.75,arms=[None,[(.172,0,1.135),(.29,-.04,.94),(.125,-.235,.965)]],curl=[.38,.62],part=-.7,len=.9,bag=True,smile=1.25,nose=.9),
+   dict(skin='#8a5636',iris='#4a2814',mel=.86,red=.6,tunic='#eee3cf',cloak='#a8402a',seed=3,laugh=.6,s=1.0,arms=[[(.172,0,1.135),(.31,-.05,.93),(.40,-.17,1.03)],None],curl=[.16,.38],palm=[(.25,-.35,1),None],curly=True,jaw=1.08,gaze=(-.10,0),hrot=(0,0,-.1))]
 import ch
 def setm(k,f): setattr(ch,k,f);globals()[k]=f
 def clay(col,vc=False,big=1.):
@@ -83,10 +83,10 @@ for sd,y,c in((-1,2.6,'#b5402c'),(1,3.6,'#2f7f86'),(-1,7.5,'#d79a34')):
     for q in(0,2.): boxm((sd*1.22,y+q,.93),(.07,.07,1.86),wood,.015)
     boxm((sd*1.75,y+1,.45),(.8,1.7,.9),wood,.03)
     for k in range(26): bpy.ops.mesh.primitive_uv_sphere_add(segments=20,ring_count=12,radius=random.uniform(.06,.085),location=(sd*random.uniform(1.42,2.05),y+random.uniform(.25,1.75),.97+random.uniform(0,.06)));bpy.context.object.data.materials.append(walls[0] if 0 else (o1 if k%2 else o2) if 'o1' in globals() else leaf);bpy.context.object.data.shade_smooth()
-solo=shot=='close'
+WHO={'close':0,'close2':1,'close3':2}.get(shot);solo=WHO is not None
 pos=[(-.74,.05,0),(.02,.12,0),(.78,.02,0)];rz=[.32,0,-.32]
 t0=time.time()
-for i in ([0] if solo else range(3)): person(P[i],ST,pos[i] if not solo else (0,0,0),rz[i] if not solo else .1)
+for i in ([WHO] if solo else range(3)): person(P[i],ST,pos[i] if not solo else (0,0,0),rz[i] if not solo else .1)
 if not solo:
     for (x,y,a_),c in zip(((-.75,6.2,.5),(.85,8.2,-2.8),(-.2,10.5,2.6)),('#8a6a4a','#5f4f7f','#3f7272')): person(dict(P[int(y)%3],cloak=c,seed=int(y*3),hrot=(0,0,0),laugh=None,bag=False),dict(ST,res=70,nh=5000,felt=False),(x,y,0),a_)
 print('built',round(time.time()-t0,1))
@@ -100,9 +100,9 @@ def L(ty,loc,tgt,e,col,size):
     if ty=='SUN':d.angle=size
     else:d.size=size
     o=bpy.data.objects.new('l',d);bpy.context.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
-L('SUN',(-5,-7,8),(0,0,1),3.6,(1,.84,.64),.03);L('AREA',(2.4,-2.2,2.5),(0,0,1.3),32,(1,.82,.7),1.1);L('AREA',(1.6,2.4,2.9),(0,0,1.4),110,(1,.72,.42),1.2)
+L('SUN',(-5,-7,8),(0,0,1),3.4,(1,.84,.64),.03);L('AREA',(2.4,-2.2,2.5),(0,0,1.3),32,(1,.82,.7),1.1);L('AREA',(1.6,2.4,2.9),(0,0,1.4),110,(1,.72,.42),1.2)
 c=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',c);bpy.context.collection.objects.link(co);S.camera=co
-hz=ST['hz']
+hz=ST['hz']*(P[WHO]['s'] if solo else 1)
 if solo: loc,tg,c.lens=(.12,-1.95,hz+.02),(0,0,hz-.045),60
 else: loc,tg,c.lens=(.0,-4.9,1.12),(0,0,.93 if style!='B' else .86),47
 co.location=loc;co.rotation_euler=(Vector(tg)-Vector(loc)).to_track_quat('-Z','Y').to_euler();c.dof.use_dof=True;c.dof.focus_distance=(Vector(loc)-Vector(tg)).length-.2;c.dof.aperture_fstop=2.8 if solo else 2.
