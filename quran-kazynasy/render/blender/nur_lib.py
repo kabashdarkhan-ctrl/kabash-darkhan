@@ -168,13 +168,12 @@ def spring(x):
     x=min(1,max(0,x));return 0. if x<=0 else 1. if x>=1 else 1-math.exp(-6.2*x)*math.cos(7.4*x)
 def ges(t,a,b,up=.62,dn=.8): return max(0,spring((t-a)/up)-0)*(1-sm(b,b+dn,t))
 _env={}
-def voice(n,t,lead=1.,a=0,b=99):
-    # loudness of the narration drives the mouth while a character is being quoted
-    if n not in _env:
-        from scipy.io import wavfile as wf;sr,v=wf.read(f'../render/n{n:02d}.wav');v=(v if v.ndim==1 else v[:,0]).astype(float);h=int(sr*.02);e=np.sqrt(np.array([np.mean(v[i:i+h]**2) for i in range(0,len(v)-h,h)]));e/=np.percentile(e,95);_env[n]=np.convolve(e,[.25,.5,.25],'same')
-    e=_env[n];i=(t-lead)/.02
-    if t-lead<a or t-lead>b or i<0 or i>len(e)-2: return 0.
-    return float(np.clip((e[int(i)]-.10)*1.05,0,1))
+def voice(n,t,who):
+    # the character's own recorded line drives the mouth
+    if not _env: z=np.load('stems.npz');_env.update({k:z[k] for k in z.files})
+    e=_env.get(f'{n}{who}');i=t/.02+1
+    return 0. if e is None or i>len(e)-2 else float(np.clip((e[int(i)]-.10)*1.05,0,1))
+WG=np.array([0,0,.02,.02,0,.05]+[0]*6)
 def pose(n,q): return np.array({'rest':[.235,.01,.80,.215,-.10,.60, 0,-.4,-1, -q,-.25,0],'raise':[.30,-.04,.83,.35,-.15,1.0, q*.1,-.05,1, 0,-1,.1],
  'chest':[.265,-.09,.79,.13,-.235,.865, -q,.24,.30, 0,1,.05],'offer':[.29,-.05,.80,.33,-.18,.87, q*.25,-.7,.35, 0,-.2,1],
  'fwd':[.255,-.06,.80,.20,-.27,.79, 0,-1,.12, 0,0,1],'knee':[.255,-.05,.80,.21,-.25,.66, 0,-.8,-.45, 0,.1,-1],
@@ -240,3 +239,4 @@ class Dog:
             for i,l in enumerate(s.legs): l.rotation_euler=(.5*math.sin(t*walk+(0,3.14,3.14,0)[i]),0,0)
         b=(1-max(0,1-abs(((t+1.2)%3.1)-.1)/.1)) if bl is None else bl
         for e in s.e: e.scale=(.80,.42,1.15*max(b,.08))
+exec(open('nature.py').read())

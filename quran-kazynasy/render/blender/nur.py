@@ -16,6 +16,7 @@ def street(alt=False,lan=True):
         for i,cc in enumerate(('#d9cdb8','#b9a68e','#cfb7a0','#a98f7a')): walls[i]=plain(cc,.92,3.,.5,.2,.05)
     exec(src,globals())
     if lan: exec(LANT,globals())
+    street_vines()
 def cavein(entr=1.25):
     rock=smat('#a88160',.93,1.6,.7,.09,.28)
     def fn(P):
@@ -25,13 +26,15 @@ def cavein(entr=1.25):
     rocks(46,(-3.3,3.3,-2.6,4.6),rock,(.04,.20),avoid=lambda x,y,s:abs(x)<1.75 and -2.3<y<2.1,seed=6);lf=smat('#5b8038',.7,9,.2,.01,.3);tr=smat('#6b4a30',.9,12,.5,.02)
     T=tree(lf,tr,3)
     T.location=(-1.7,11.5,0);clone(T,(2.9,13,0),2,1.15);clone(T,(-4.2,17,0),1,1.3);clone(T,(5.2,20,0),3,1.4)
-    grass(160,(-6,7,6.6,18),smat('#7f9a4a',.8,9,.1,.01));return rock,g,lf
+    grass(160,(-6,7,6.6,18),smat('#7f9a4a',.8,9,.1,.01));vines([(x,4.15+.1*math.sin(x*9),2.25-.55*abs(x-.35)**2) for x in(-.78,-.55,-.30,.0,.72,1.0,1.22,1.46)],(.3,.75),6,(.08,.13));return rock,g,lf
 def infill(e=20,col=(1,.72,.5)): Lt('AREA',(-1.1,-2.9,1.75),(0,.6,.7),e,col,1.0);Lt('AREA',(0,-.2,2.75),(0,.3,0),e*.55,(1,.84,.68),1.6);return Lt('AREA',(1.3,-2.7,1.7),(0,.6,.6),e*.5,(.75,.82,1),1.0)
 def mound(snow=False,flat=False):
     rk=smat('#a37d5c',.93,1.1,.7,.14,.28,snow);gr=smat('#c9a873',.95,3,.5,.05,.2,snow)
     def fn(P):
         d=smin(smin(ell(P,(0,1.2,0),(4.6,3.4,3.5)),ell(P,(-3.4,1.8,0),(3.2,2.6,2.3)),.8),ell(P,(3.3,2.0,0),(3.4,2.8,2.7)),.8)+.42*noise3(P*[1,1,.75],2.1,3,4)+.10*np.abs(noise3(P,.7,9,2));return smax(d,-(cap(P,(.1,-4.5,.55),(.1,1.6,.6),1.02,.9)+.12*noise3(P,.8,5,2)),.16)
-    v,f=iso(fn,(-7.6,-3.4,-.4),(7.6,5.4,4.6),190);poly('mound',v,f,rk);return rk,gr
+    v,f=iso(fn,(-7.6,-3.4,-.4),(7.6,5.4,4.6),190);mo=poly('mound',v,f,rk)
+    if not snow: drape(mo,[-1.25,-1.02,-.80,-.52,-.2,.12,.42,.70,.98,1.22,1.42],lambda x:1.62+.32*math.cos((x-.1)*1.25),(.28,.62),4)
+    return rk,gr
 if SH in(1,27):
     # aerial: flat valley, city, ring of mountains
     rnd=random.Random(9);far=SH==27
@@ -146,18 +149,19 @@ elif SH in(6,7):
         P_=((-.62,.1,.16),(.10,-.18,0),(.74,.12,-.16));ac=[Act(CAST[k],p[:2]+(0,),p[2]) for k,p in zip('ABC',(P_[0],P_[1],P_[2]))]
         tw=[Act(TOWN[i],p[:2]+(0,),p[2]) for i,p in enumerate(((-1.35,2.6,.5),(1.3,2.9,-.5),(-.45,4.0,.1),(.55,4.6,0)))]
         def frame(t):
-            u=sm(.8,2.2,t)
+            u=sm(.6,1.5,t);q=ges(t,2.35,5.7);h=ges(t,6.3,11)
             for i,a in enumerate(ac):
-                g=sm(2.0+i*.15,3.4,t)*(1-sm(6.6,8,t));r=['rest','rest','rest'];n='raise' if i!=1 else 'bag'
-                a.at(t,yaw=(.12,0,-.12)[i]*(1-u),pit=-.17*u-.05*g,L=blend('rest','offer',g,1) if i==0 else ('bag' if i==1 else 'rest'),R=blend('rest','chest',u,-1) if i!=2 else blend('rest','offer',g,-1))
+                op=voice(6,t,'ABC'[i]);qi=ges(t,2.35+.15*i,5.7)
+                a.at(t,yaw=(.16,0,-.16)[i]*(1-u)+.06*S5(t*1.3+i)*q,pit=-.10*u-.09*q-.05*h+.05*S5(t*5+i*.6)*op,roll=.05*S5(t*1.2+i*2),op=op,smile=.45+.3*h,mw=.6,lean=-.04*q,side=.03*S5(t*2+i)*q,big=1+.05*q,
+                    R=pose('clasp',-1)*(1-max(qi,h))+(pose('open',-1) if i==2 else pose('raise',-1) if i==1 else pose('chest',-1))*qi*(1-h)+pose('chest',-1)*h+WG*q*S5(t*5),L=pose('clasp',1)*(1-qi)+(pose('open',1) if i==0 else pose('clasp',1))*qi+WG*q*S5(t*5+1)*(i==0))
             for i,a in enumerate(tw): a.at(t,yaw=(.2,-.2,0,0)[i]+.12*S5(t*.8+i))
             e=t/DUR;camera((-.45+.75*e,-3.5+.25*e,.55),(.05,0,1.04),42,2.8,(0,-.1,1))
     else:
         ps=((-.95,.25,.55),(-.40,.75,.25),(.22,.35,-.25),(.86,.7,-.55),(1.35,1.9,-.4));ac=[Act(TOWN[i],p[:2]+(0,),p[2]) for i,p in enumerate(ps)]
         def frame(t):
             for i,a in enumerate(ac):
-                k=sm(1+i*.5,2+i*.5,t);side=(1,1,-1,-1,-1)[i];w=.5+.5*S5(t*.9+i*1.3)
-                a.at(t,yaw=side*(.45*w-.08),pit=.05+.05*S5(t*3+i)*(1-w),roll=.10*side*w,bl=None if w>.9 else (.52+.06*S5(t+i))*(1-max(0,1-abs(((t+i*1.1)%3.7)-.11)/.11)),R=blend('rest',('raise','chest','offer','chest','rest')[i],k*(.5+.5*S5(t*.8+i)) if i%2==0 else k,-1),L=blend('rest','chest',k*(i in(1,2)),1))
+                side=(1,1,-1,-1,-1)[i];w=.5+.5*S5(t*1.1+i*1.3);g=ges(t,.8+i*.9,2.6+i*.9)+ges(t,5.4+i*.6,7+i*.6);tk=(i in(0,2))*g+(i in(1,3))*ges(t,3.2+i*.5,5.2+i*.5)
+                a.at(t,yaw=side*(.52*w-.10),pit=.05+.06*S5(t*6+i)*min(1,tk),roll=.12*side*w,op=min(1,tk)*max(0,.5*abs(S5(t*7.3+i))+.3*S5(t*11+i)-.12),smile=-.55,mw=.42,lean=.05+.07*min(1,tk),side=-.05*side*w,bl=(.60+.05*S5(t+i))*(1-max(0,1-abs(((t+i*1.1)%3.7)-.11)/.11)),R=pose('clasp',-1)*(1-min(1,g))+pose(('raise','open','raise','open','clasp')[i],-1)*min(1,g)+WG*min(1,g)*S5(t*6.5+i),L=pose('clasp',1)*(1-min(1,g))+pose(('clasp','clasp','open','chest','clasp')[i],1)*min(1,g))
             e=t/DUR;camera((.1,-3.6+.8*e,1.35-.05*e),(.18,.4,1.08),42,2.8,(0,.4,1.1))
 elif SH==8:
     wl=plain('#b98e63',.95,1.6,.6,.22,.05);fl=plain('#8f6a48',.9,3,.5,.25,.03);boxm((0,0,-.05),(7,6,.1),fl,.01);boxm((0,2.6,1.6),(7,.3,3.4),wl,.03)
@@ -179,9 +183,10 @@ elif SH==8:
         if c_.name.startswith('Cone'): c_.hide_render=True
     ac=[Act(CAST['A'],(-.98,.35,0),.75,True),Act(CAST['B'],(.05,.72,0),0,True),Act(CAST['C'],(1.05,.35,0),-.75,True)];world(4,230,.02);night(.25,False);Lt('AREA',(-1.4,-3.0,2.4),(0,0,.7),62,(1,.78,.58),1.8);Lt('AREA',(1.15,2.2,2.0),(0,0,.6),9,(.45,.6,1),.8)
     def frame(t):
-        f1(t);k1=sm(1,1.8,t)*(1-sm(4,5,t));k2=sm(4.4,5.4,t)*(1-sm(8,9,t));n=sm(7.5,8.2,t)
-        nod=.10*S5(t*5)*n*(1-sm(10,10.8,t))
-        ac[0].at(t,yaw=.15+.2*k2,pit=.06*S5(t*4)*k1+nod,R='knee',L=blend('knee','offer',k1,1));ac[1].at(t,yaw=-.40*k1+.40*k2,pit=.04+nod,R='knee',L='bag');ac[2].at(t,yaw=-.15-.1*k1,pit=.06*S5(t*4.4)*k2+nod,R=blend('knee','offer',k2,-1),L='knee')
+        f1(t);k1=ges(t,2.55,4.3);k2=ges(t,4.55,7.0);n=sm(7.6,8.1,t);nod=.10*S5(t*6.5)*n*(1-sm(9.8,10.4,t));hp=sm(8.4,8.7,t)*(1-sm(9.6,10,t))
+        ac[0].at(t,yaw=.10+.22*S5(t*1.2)*k1+.14*k2,pit=.07*S5(t*6.5)*k1+nod,roll=.10*k1-.05*k2,op=voice(8,t,'A'),smile=.4+.4*n,lean=.10*k1,side=.04*k1,R=pose('lap',-1),L=pose('lap',1)*(1-k1)+pose('open',1)*k1+WG*k1*S5(t*7))
+        ac[1].at(t,yaw=-.48*sm(2.2,2.7,t)*(1-sm(4.6,5.1,t))+.48*sm(4.6,5.1,t)*(1-sm(7,7.6,t)),pit=.02+nod,roll=-.09*k1+.09*k2,smile=.5+.5*n,mw=.45+.3*n,happy=hp,lean=.04*n,R='lap',L='lap')
+        ac[2].at(t,yaw=-.14-.12*k1+.18*S5(t*1.3)*k2,pit=.07*S5(t*6)*k2+nod-.10*sm(4.8,5.4,t)*(1-sm(6.4,7,t)),roll=-.10*k2,op=voice(8,t,'C'),smile=.5+.4*n,lean=.08*k2,side=-.04*k2,R=pose('lap',-1)*(1-k2)+pose('open',-1)*k2+WG*k2*S5(t*6.6),L=pose('lap',1)*(1-k2)+pose('chest',1)*k2)
         e=t/DUR;camera((-.35+.7*e,-3.55+.3*e,1.42),(.04,.2,.66),40,3,(0,.2,.8))
 elif SH==9:
     wm=smat('#cda57a',.93,1.3,.6,.08,.22)
@@ -211,7 +216,7 @@ elif SH==10:
     px=lambda y:1.1*np.sin(np.asarray(y,float)*.23)
     def H(x,y): x=np.asarray(x,float);y=np.asarray(y,float);d=np.abs(x-px(y));m=np.clip((d-.9)/2.6,0,1);return .34*np.clip(y,-20,40)+m**1.5*(1.1+1.5*noise2(x,y,3.4,3))*(1+np.clip(d-3,0,20)*.16)+.03*noise2(x,y,.8,5)
     rk=smat('#a88160',.93,1.1,.7,.1,.28);field(H,-22,22,-9,40,320,330,rk);rocks(120,(-7,7,-6,22),rk,(.08,.55),H,lambda x,y,s:abs(x-px(y))<.75+s,3);grass(170,(-5,5,-5,14),smat('#93934f',.8,9,.1,.01),H,lambda x,y,s:abs(x-px(y))<.8)
-    T=tree(smat('#5b7a3a',.7,9,.2,.01,.3),smat('#5b402a'),4);T.location=(-4.2,5,float(H(-4.2,5))-.1);clone(T,(4.6,9,float(H(4.6,9))-.1),2,1.2);clone(T,(-5,14,float(H(-5,14))),1,1.3)
+    T=tree(smat('#5b7a3a',.7,9,.2,.01,.3),smat('#5b402a'),4);T.location=(-4.2,5,float(H(-4.2,5))-.1);clone(T,(-5,14,float(H(-5,14))-.4),1,1.3)
     hm=hills(smat('#a9825f',.95,.3,.6,.4),7,60,150,120,62,18);world(8,205,.36);Lt('SUN',(-9,-4,6.5),(0,3,1),3.6,(1,.68,.42),.04);Lt('AREA',(4,-7,6),(0,2,2),160,(1,.76,.6),4)
     ac=[Act(CAST['A']),Act(CAST['B']),Act(CAST['C'])];dg=Dog()
     def frame(t):
@@ -233,27 +238,26 @@ elif SH in(11,12,13,14,15,16,18,19,20):
             fr(t);e=t/DUR;dg.at(t,(1.75,1.55,.0),-.5,.2*S5(t*.5),.08)
             if SH==12:
                 k=sm(1.0,2.4,t)
-                for i,a in enumerate(ac): a.at(t,yaw=0,pit=.10*(1-k)-.13*k+.02*S5(t*.9+i),R=blend('knee','dua',k,-1),L=blend('bag' if i==1 else 'knee','dua',k,1),bl=(1-.45*sm(3,4.2,t)*(1-sm(10.5,11.5,t)))*(1-max(0,1-abs(((t+i)%4.1)-.11)/.11)),sway=.5)
+                for i,a in enumerate(ac): a.at(t,yaw=0,pit=.10*(1-k)-.13*k+.03*S5(t*.9+i)+.03*S5(t*4)*voice(12,t,'A')*(i==0),op=voice(12,t,'A')*.85 if i==0 else 0.,smile=.35,mw=.42,R=blend('lap','dua',k,-1),L=blend('lap','dua',k,1),bl=(1-.45*sm(3,4.2,t)*(1-sm(10.5,11.5,t)))*(1-max(0,1-abs(((t+i)%4.1)-.11)/.11)),sway=.5)
                 camera((-.95+1.9*e,-3.35+.12*S5(e*3.14),1.22),(0,.3,.62),36,3,(0,.2,.8))
             elif SH==18:
                 for i,a in enumerate(ac):
                     T0=.9+i*.8;w=sm(T0,T0+1.7,t);x,y,rz=sp[i];o=sm(T0-.5,T0+.5,t);st=sm(T0+2.0,T0+2.9,t)*(1-sm(T0+4.0,T0+5,t));ey=0 if i!=1 else st
-                    a.at(t,yaw=(.35*S5(t*1.1+i))*sm(5.2,6.2,t),pit=-.12*st,bl=.07+.93*o*(1-.6*max(0,1-abs(t-T0-1.9)/.25)),lie=1-w,sit=1.,R=pose('sleep',-1)*(1-w)+w*blend('knee','stretch' if i!=1 else 'eye',st,-1),L=pose('sleep',1)*(1-w)+w*blend('bag' if i==1 else 'knee','stretch' if i==0 else 'bag' if i==1 else 'stretch',st,1))
+                    a.at(t,yaw=(.35*S5(t*1.1+i))*sm(5.2,6.2,t),pit=-.12*st,bl=.07+.93*o*(1-.6*max(0,1-abs(t-T0-1.9)/.25)),lie=1-w,sit=1.,op=.85*sm(T0+2.1,T0+2.7,t)*(1-sm(T0+3.1,T0+3.6,t))*(i!=1),smile=.1 if t<T0+3.6 else .6,mw=.35,roll=.10*st*(1,-1,-1)[i],R=pose('sleep',-1)*(1-w)+w*blend('lap','stretch' if i!=1 else 'eye',st,-1),L=pose('sleep',1)*(1-w)+w*blend('lap','lap' if i==1 else 'stretch',st,1))
                 camera((.45-.5*e,-3.5,1.42),(0,.35,.52),36,3,(0,.3,.6))
             elif SH==19:
                 # 1-4 s question by A; 4-10 s answer by the others; 10-15 s all look up
                 # quotes in the narration: 2.08-3.0 A asks; 5.64-8.16 B then C answer; 10.45-12.27 C; then all look up
-                q=ges(t,1.75,3.0);b1=ges(t,5.4,6.9);c1=ges(t,6.75,8.1);z=ges(t,10.2,12.0);u=sm(12.2,13.0,t);th=ges(t,3.7,5.2);sh_=ges(t,8.3,9.6)
-                va=voice(19,t,1,1.0,2.1);vb=voice(19,t,1,4.6,5.95);vc=max(voice(19,t,1,5.95,7.2),voice(19,t,1,9.4,11.3));w=np.array([0,0,.02,.02,0,.05]+[0]*6)
-                ac[0].at(t,yaw=(.06+.24*S5(t*1.5)*q-.12*sm(5,5.6,t)+.10*S5(t*.8))*(1-u),pit=(-.05+.08*S5(t*7)*q+.07*sm(8.6,9.2,t)*S5(t*6)*(1-sm(9.6,10,t)))*(1-u)-.24*u,roll=.16*q-.08*th+.05*S5(t*1.2),op=va,smile=.35+.4*u,mw=.55,lean=.10*q-.04*u,side=.05*q,big=1+.07*q,R=pose('lap',-1)*(1-q)+pose('open',-1)*q+w*q*S5(t*7),L=pose('lap',1)*(1-q)+pose('open',1)*q+w*q*S5(t*7+.8))
-                ac[1].at(t,yaw=(-.52*(1-sm(5.1,5.5,t))+.12*S5(t*1.3)*b1-.30*sm(5.4,5.9,t)*(1-sm(6.8,7.3,t))+.48*sm(6.8,7.3,t))*(1-u),pit=(-.03+.07*S5(t*7.4)*b1+.10*th)*(1-u)-.26*u,roll=-.15*th+.12*b1,op=vb,smile=.45+.4*u,mw=.5,lean=.07*b1+.05*th,bl=.45 if .15<th<.0 else None,R=(pose('lap',-1)*(1-max(th,b1))+(pose('eye',-1)*.55+pose('chest',-1)*.45)*th*(1-b1)+pose('raise',-1)*b1)+w*b1*S5(t*7),L='lap')
-                ac[2].at(t,yaw=(-.12-.36*(1-sm(6.4,6.9,t))+.10*S5(t*1.4)*c1-.22*z)*(1-u),pit=(-.03+.07*S5(t*6.6)*(c1+z)+.06*th)*(1-u)-.25*u,roll=-.13*c1+.10*z+.05*S5(t+2),op=vc,smile=.5+.35*u,mw=.55,lean=.08*c1+.04*z,side=-.04*c1,big=1+.05*c1,R=pose('lap',-1)*(1-c1)*(1-z)+pose('open',-1)*c1*(1-z)+pose('chest',-1)*z+w*c1*S5(t*7),L=pose('lap',1)*(1-c1)+pose('open',1)*c1+w*c1*S5(t*7+1))
+                q=ges(t,1.75,3.1);b1=ges(t,5.45,8.0);c1=ges(t,8.9,10.2)*0;z=ges(t,10.2,12.4);u=sm(12.6,13.5,t);th=ges(t,3.7,5.0);w=WG;va,vb,vc=(voice(19,t,k) for k in 'ABC')
+                ac[0].at(t,yaw=(.06+.24*S5(t*1.5)*q+.10*sm(5.4,6,t)*(1-sm(8.6,9.4,t))+.24*sm(10,10.6,t)+.06*S5(t*.8))*(1-u),pit=(-.05+.08*S5(t*7)*q+.07*sm(11.2,11.5,t)*S5(t*7)*(1-sm(12.3,12.6,t)))*(1-u)-.24*u,roll=.16*q-.08*th+.05*S5(t*1.2),op=va,smile=.35+.4*u,mw=.55,lean=.10*q-.04*u,side=.05*q,big=1+.07*q,R=pose('lap',-1)*(1-q)+pose('open',-1)*q+w*q*S5(t*7),L=pose('lap',1)*(1-q)+pose('open',1)*q+w*q*S5(t*7+.8))
+                ac[1].at(t,yaw=(-.52*(1-sm(6.6,7.1,t))*(1-.35*b1)+.42*sm(6.6,7.1,t)*(1-sm(8.2,8.8,t))+.50*sm(9.9,10.4,t)+.08*S5(t*1.3)*b1)*(1-u),pit=(-.03+.07*S5(t*7.4)*b1+.10*th)*(1-u)-.26*u,roll=-.15*th+.12*b1,op=vb,smile=.45+.4*u,mw=.5,lean=.07*b1+.05*th,bl=.45 if .15<th<.0 else None,R=(pose('lap',-1)*(1-max(th,b1))+(pose('eye',-1)*.55+pose('chest',-1)*.45)*th*(1-b1)+pose('raise',-1)*b1)+w*b1*S5(t*7),L='lap')
+                ac[2].at(t,yaw=(-.14-.30*(1-sm(9.6,10.2,t))+.20*S5(t*1.5)*z)*(1-u),pit=(-.03+.07*S5(t*6.6)*z-.08*z+.06*th)*(1-u)-.25*u,roll=-.13*c1+.10*z+.05*S5(t+2),op=vc,smile=.5+.35*u,mw=.55,lean=.08*c1+.04*z,side=-.04*c1,big=1+.05*c1,R=pose('lap',-1)*(1-z)+pose('chest',-1)*z,L=pose('lap',1)*(1-z)+pose('open',1)*z+w*z*S5(t*6.4))
                 camera((-.50+.9*e,-3.35+.45*e,1.12),(0,.3,.70),38,2.8,(0,.2,.8))
             else:
-                g=sm(3.2,4.4,t);k=sm(1,2,t);gv=pose('fwd',1)*(1-0)
-                ac[0].at(t,(-.62,.05,0),.95,yaw=.1,pit=.08+.05*S5(t*4)*(1-g),L=blend('knee','offer',k*(1-sm(5.4,6.4,t)),1),R='knee');ac[1].at(t,(.42,.12,0),-.80,yaw=-.05,pit=.16*(1-sm(8,9,t)),R=blend('knee','offer',sm(2.4,3.4,t),-1),L='bag');ac[2].at(t,(1.35,.95,0),-.5,yaw=-.2,R='knee',L='knee')
-                a=ac[0].D['mitt'][1].matrix_world.translation if t<4.3 else None;bpy.context.view_layer.update();pa=ac[0].D['mitt'][1].matrix_world@Vector((0,-.32,-.62));pb=ac[1].D['mitt'][0].matrix_world@Vector((0,-.32,-.62))
-                for i,cn in enumerate(coins): p=pa.lerp(pb,sm(4.0+i*.12,4.8+i*.12,t));cn.location=(p.x+(i-1)*.022,p.y+.008*(i%2),p.z+.012+.010*i+.16*S5(3.1416*sm(4.0+i*.12,4.8+i*.12,t)));cn.rotation_euler=(.25*i,.12,i)
+                g=ges(t,5.4,8.0);k=sm(2.6,3.4,t);nd=sm(8.3,8.5,t)*(1-sm(9.3,9.6,t));hp=sm(1.2,1.7,t)*(1-sm(2.6,3.0,t))
+                ac[0].at(t,(-.62,.05,0),.95,yaw=.05+.10*S5(t*1.4)*g,pit=.04+.07*S5(t*6.6)*g,roll=.10*g,op=voice(20,t,'A'),smile=.45,lean=.08*g,L=blend('lap','offer',k*(1-sm(10.2,11.2,t)),1),R=pose('chest',-1)*hp+pose('lap',-1)*(1-hp)*(1-g)+pose('raise',-1)*g+WG*g*S5(t*6.6));ac[1].at(t,(.42,.12,0),-.80,yaw=-.05,pit=.03+.13*sm(9.6,10.3,t)*(1-sm(12,12.8,t))+.10*S5(t*8)*nd,roll=-.08*g,smile=.55,happy=sm(12.6,12.9,t)*(1-sm(13.6,13.9,t)),lean=.05*g,R=blend('lap','offer',sm(7.4,8.3,t),-1),L='lap');ac[2].at(t,(1.35,.95,0),-.5,yaw=-.2,R='knee',L='knee')
+                bpy.context.view_layer.update();pa=ac[0].D['mitt'][1].matrix_world@Vector((0,-.32,-.62));pb=ac[1].D['mitt'][0].matrix_world@Vector((0,-.32,-.62))
+                for i,cn in enumerate(coins): p=pa.lerp(pb,sm(8.7+i*.12,9.5+i*.12,t));cn.location=(p.x+(i-1)*.022,p.y+.008*(i%2),p.z+.012+.010*i+.16*S5(3.1416*sm(8.7+i*.12,9.5+i*.12,t)));cn.rotation_euler=(.25*i,.12,i)
                 camera((-.10+.12*e,-2.35+.35*e,1.05),(-.08,.05,.66),44,2.8,(-.05,-.15,.6))
         if SH==20:
             cm_,ct,cb=nt('silver');cb.inputs['Metallic'].default_value=1;cb.inputs['Roughness'].default_value=.28;cb.inputs['Base Color'].default_value=(.82,.82,.80,1);coins=[]
@@ -293,18 +297,18 @@ elif SH in(17,23,24):
             for n_,o in enumerate(LV): a,b,c_,d=R_[n_+260];o.location=(-4.5+9*a+.4*S5(t*1.5+d*6),-7.5+6*b,((c_-t*.17*(.8+.4*d))%1)*3.6 if au>.3 else -9);o.rotation_euler=(t*2+d*6,t*1.6*d,a*6)
             camera((.25,-10.2,1.75),(.1,0,1.25),38,8,(0,-1,1))
     elif SH==23:
-        bg,sk=world(5,60,.34);Lt('SUN',(-7,-3.5,3.6),(0,-1,.8),3.4,(1,.60,.32),.04);Lt('AREA',(4,-9,4),(0,-3,1),160,(1,.74,.55),4);ac=[Act(CAST[k],p,rz) for k,p,rz in zip('ABC',((-.62,-1.55,0),(.10,-1.8,0),(.80,-1.5,0)),(.1,0,-.1))]
+        bg,sk=world(5,60,.34);Lt('SUN',(-7,-3.5,3.6),(0,-1,.8),3.4,(1,.60,.32),.04);Lt('AREA',(4,-9,4),(0,-3,1),160,(1,.74,.55),4);ac=[Act(CAST[k],p,rz) for k,p,rz in zip('ABC',((-.68,-2.35,0),(.10,-2.6,0),(.88,-2.3,0)),(.1,0,-.1))]
         base=[Act(o,(0,0,-60)) for o in TOWN];
         for b in base: b.at(0,(0,0,-60))
         bpy.context.view_layer.update();r=random.Random(5);C=[]
         for k in range(26):
-            a=-1.35+2.7*(k%13)/12+r.uniform(-.06,.06);R0=3.4+1.15*(k//13)+r.uniform(-.15,.15);x,y=.1+math.sin(a)*R0*1.12,-1.6-math.cos(a)*R0*.92;rz=math.atan2(-(x-.1),-(-1.5-y)*-1) if 0 else math.atan2(x-.1,-(y+1.5))+3.1416;C.append((crowd(base[r.randrange(6)].D,(x,y,0),rz,r.uniform(.9,1.04)),x,y,rz,r.uniform(0,6)))
+            a=-1.35+2.7*(k%13)/12+r.uniform(-.06,.06);R0=3.4+1.15*(k//13)+r.uniform(-.15,.15);x,y=.1+math.sin(a)*R0*1.12,-1.6-math.cos(a)*R0*.92;x+=math.copysign(.85*max(0,1-abs(x-.1)/1.9),x-.1);rz=math.atan2(-(x-.1),-(-1.5-y)*-1) if 0 else math.atan2(x-.1,-(y+1.5))+3.1416;C.append((crowd(base[r.randrange(6)].D,(x,y,0),rz,r.uniform(.9,1.04)),x,y,rz,r.uniform(0,6)))
         def frame(t):
             for i,a in enumerate(ac): a.at(t,yaw=(.3,0,-.3)[i]*S5(t*.6+i),pit=-.1*sm(8,9.5,t),L='bag' if i==1 else blend('rest','chest',sm(2+i,3.2+i,t),1))
             for g,x,y,rz,p in C: g.rotation_euler=(.03*S5(t*.8+p)+.05*sm(3+p*.4,4+p*.4,t),.02*S5(t*.7+p*2),rz+.05*S5(t*.5+p))
             e=t/DUR;camera((-1.6+2.4*e,-12.4+.8*e,3.5),(.1,-.4,1.15),36,5,(0,-2.5,1))
     else:
-        night(.85);Lt('SUN',(-5,-6,9),(0,0,0),.75,(.50,.64,1),.03);Lt('AREA',(3,-9,4),(0,0,1),60,(.45,.58,1),4);d=Lt('POINT',(.1,.6,.55),(0,0,0),120,(1,.52,.2),.2);moon=ball((-9.5,60,24),2.3,glow((1,.96,.84),3.2),(1,1,1),None,4)
+        night(.85);Lt('SUN',(-5,-6,9),(0,0,0),.75,(.50,.64,1),.03);Lt('AREA',(3,-9,4),(0,0,1),60,(.45,.58,1),4);d=Lt('POINT',(.1,.6,.55),(0,0,0),120,(1,.52,.2),.2);moon=moonrise((-9.5,60,24))
         setc(gr,lin('#a08a6e'))
         def frame(t): d.data.energy=120*(1+.08*S5(t*6)+.05*S5(t*11.3));e=sm(0,DUR,t);camera((.3,-11.2,1.5+.3*e),(.1,0,1.5+1.9*e),30,8,(0,-1,1))
 elif SH==22:
@@ -316,7 +320,7 @@ elif SH==22:
     M=Act(dict(TOWN[0],cloak='#6b3f66',hatc='#efe6d2',belt='#4b2f1c'),(.0,.78,0),.0,scale=1.06);B=Act(CAST['B'],(.92,-.32,0),-1.9);X=[Act(TOWN[2],(-1.05,1.5,0),.5),Act(TOWN[3],(1.0,2.2,0),-.4)]
     cm_,ct,cb=nt('silver');cb.inputs['Metallic'].default_value=1;cb.inputs['Roughness'].default_value=.26;cb.inputs['Base Color'].default_value=(.82,.82,.80,1);cn=cyl((0,0,-.006),(0,0,.006),.050,cm_,n=48)
     def frame(t):
-        k=sm(.8,2.2,t);s_=sm(3.4,4.0,t);H_=np.array([.275,-.12,.86,.10,-.36,1.02,-.6*-1*0+.35,-.05,.95,0,1,.1]);M.at(t,yaw=.0+.32*sm(5,6,t),pit=.24*k*(1-s_)-.02*s_,bl=(1+.14*s_)*(1-max(0,1-abs(((t+1.4)%3.6)-.11)/.11)),R=blend('rest','rest',0,-1)*(1-k)+H_*k,L=blend('rest','raise',s_*(1-sm(6,7,t)),1))
+        k=sm(.8,2.2,t);s_=sm(3.4,4.0,t);H_=np.array([.275,-.12,.86,.10,-.36,1.02,-.6*-1*0+.35,-.05,.95,0,1,.1]);M.at(t,yaw=.0+.32*sm(5,6,t),pit=.24*k*(1-s_)-.02*s_,op=.55*s_*(1-sm(4.8,5.3,t)),smile=-.1,mw=.25,lean=.08*k*(1-s_)-.07*s_,sq=-.02*s_,big=1+.12*s_,bl=1.*(1-max(0,1-abs(((t+1.4)%3.6)-.11)/.11)),R=blend('rest','rest',0,-1)*(1-k)+H_*k,L=blend('rest','raise',s_*(1-sm(6,7,t)),1))
         B.at(t,yaw=-.15-.1*s_,pit=.02,roll=.08*s_,L='bag');X[0].at(t,yaw=.35*sm(4.4,5.4,t));X[1].at(t,yaw=-.45*sm(5,6,t));bpy.context.view_layer.update();p=M.D['mitt'][0].matrix_world@Vector((0,.0,-1.02));cn.location=p+Vector((0,-.02,.02));cn.rotation_euler=(1.35,.25*S5(t*1.6),0)
         e=t/DUR;camera((-.42+.25*e,-2.55+.3*e,1.42),(.18,.35,1.10),42,2.8,(0,.45,1.2))
 elif SH==25:
@@ -326,14 +330,14 @@ elif SH==25:
     v,f=iso(lambda P:ell(P,(0,.35,0),(.42,.75,.20))+.10*noise3(P,.42,6,3),(-.9,-.7,-.5),(.9,1.6,.5),90);o=poly('ledge',v,f,rk);o.location=(0,.55,1.52);rocks(26,(-1.6,1.6,-1.0,1.4),rk,(.03,.16),avoid=lambda x,y,s:math.hypot(x,y-.12)<.62)
     pile=poly('pile',np.zeros((64*40,3)),np.array([(i*64+j,(i+1)*64+j,(i+1)*64+(j+1)%64,i*64+(j+1)%64) for i in range(39) for j in range(64)]),sd);aa=np.tile(np.arange(64)/64*6.2832,40);uu=np.repeat(np.arange(40)/39,64);wb=1+.05*np.sin(aa*3+1)+.03*np.sin(aa*7)
     gb=ball((0,0,-9),.006,sd,(1,1,1),None,1);R_=np.random.default_rng(3).uniform(-1,1,(520,4));GR=[inst(gb,(0,0,-9)) for _ in range(520)];cyl((0,-.02+.12,.1),(0,-.02+.12,1.44),.006,sd,.009,12)
-    bg,sk=world(6,200,.10);sun=Lt('SPOT',(-2,-2.4,2.3),(0,.1,.5),240,WARM,.15);sun.data.spot_size=.9;sun.data.spot_blend=.8;fl=Lt('AREA',(1.6,-2.6,1.6),(0,0,.6),16,(.8,.85,1),1.4);Lt('AREA',(.3,1.5,2.1),(0,.2,.4),22,RIM,.7)
+    bg,sk=world(6,200,.10);sun=Lt('SPOT',(-1,-1.8,1.3),(0,.1,.5),240,WARM,.12);sun.data.spot_size=.9;sun.data.spot_blend=.8;fl=Lt('AREA',(.95,-1.75,1.3),(0,0,.6),16,(.8,.85,1),.8);Lt('AREA',(.95,.7,1.6),(0,.2,.4),14,RIM,.5)
     def frame(t):
         e=t/DUR;Hh=.20+.20*e;Rr=.36+.26*e;z=Hh*((1-uu)**1.0)*(1-.25*np.exp(-(uu/.12)**2)*0);z=Hh*(np.sqrt((1-uu)**2+.004)-.063)/.94;pile.data.vertices.foreach_set('co',np.column_stack([np.cos(aa)*uu*Rr*wb,.10+np.sin(aa)*uu*Rr*wb,z+.01]).astype('f4').ravel());pile.data.update();pile.data.shade_smooth()
         for i,g in enumerate(GR):
             a,b,c_,d=R_[i];p=((c_+1)/2+t*1.25)%1
             if i<330: z_=1.44-(1.44-Hh)*p*p;g.location=(a*.012*(1+p),.10+b*.012*(1+p),z_)
             else: q=p*Rr*.9;an=d*3.1416;g.location=(math.cos(an)*q,.10+math.sin(an)*q,Hh*(1-q/Rr)+.012)
-        s_=t*1.35;w=.5+.5*S5(s_);sun.location=(-2.1+4.2*((t*.17)%1),-2.4,1.7+.9*S5(((t*.17)%1)*3.1416));sun.rotation_euler=(Vector((0,.1,.5))-sun.location).to_track_quat('-Z','Y').to_euler();sun.data.energy=330*S5(((t*.17)%1)*3.1416)**.8+8;fl.data.energy=16+6*(1-S5(((t*.17)%1)*3.1416));camera((.28-.5*e,-2.15+.35*e,.86),(0,.12,.62-.08*e),46,3.2,(0,.1,.6))
+        s_=t*1.35;w=.5+.5*S5(s_);sun.location=(-1.05+2.1*((t*.17)%1),-1.75,.85+.65*S5(((t*.17)%1)*3.1416));sun.rotation_euler=(Vector((0,.1,.5))-sun.location).to_track_quat('-Z','Y').to_euler();sun.data.energy=150*S5(((t*.17)%1)*3.1416)**.8+8;fl.data.energy=16+6*(1-S5(((t*.17)%1)*3.1416));camera((.28-.5*e,-2.15+.35*e,.86),(0,.12,.62-.08*e),46,3.2,(0,.1,.6))
 elif SH==26:
     px=lambda y:.9*np.sin(np.asarray(y,float)*.22);H=lambda x,y:.10*noise2(np.asarray(x,float),np.asarray(y,float),4,4)*np.clip(np.abs(np.asarray(x,float)-px(y))-.7,0,1)+.05*np.clip(np.abs(np.asarray(x,float)-px(y))-.6,0,1)
     gm=smat('#6f9a42',.85,6,.4,.03,.25);field(H,-24,24,-8,44,220,240,gm);av=lambda x,y,s:abs(x-px(y))<.68
@@ -355,9 +359,12 @@ elif SH==26:
 r=S.render;r.engine='CYCLES';cy=S.cycles;cy.device='CPU';cy.samples=int(os.environ.get('SPP',6));cy.use_adaptive_sampling=True;cy.adaptive_threshold=.05;cy.max_bounces=4;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.denoising_prefilter='FAST';cy.seed=3
 r.resolution_x=int(os.environ.get('W',960));r.resolution_y=r.resolution_x*9//16;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.view_settings.exposure=.08;r.image_settings.file_format='PNG';r.use_persistent_data=True;r.threads_mode='FIXED';r.threads=int(os.environ.get('TH',2))
 FPS=float(os.environ.get('FPS',12));D_='n%02d'%SH
+finish(SH)
 if A[1]=='still': lst=[(f'st_{SH:02d}_{i}.png',float(t)) for i,t in enumerate(A[2:])]
 else: os.makedirs(D_,exist_ok=True);n=int(round(DUR*FPS))+1;lst=[(f'{D_}/{i:04d}.png',i/FPS) for i in range(int(A[2]),n,int(A[3]))]
+_c0=camera;_fr=[None]
+FRAME={1:'bl br tr',3:'bl br',9:'bl br tl',10:'bl br',17:'',23:'bl br',26:'bl br tl tr',27:'bl br',4:'bl br',5:'br',6:'bl br',7:'bl br',21:'bl br'}.get(SH,'')
 for fn,t in lst:
     if A[1]!='still' and os.path.exists(fn): continue
-    t0=time.time();frame(t);r.filepath=os.path.abspath(fn)[:-4]+'_t.png';bpy.ops.render.render(write_still=True);os.replace(r.filepath,fn);print('F',fn,round(time.time()-t0,1),flush=True)
+    t0=time.time();frame(t);_fr[0]=_fr[0] or (FRAME and frame_leaves(FRAME));r.filepath=os.path.abspath(fn)[:-4]+'_t.png';bpy.ops.render.render(write_still=True);os.replace(r.filepath,fn);print('F',fn,round(time.time()-t0,1),flush=True)
 print('part done')

@@ -13,3 +13,8 @@ Style `N` (`doll.py`): faceless figures with glowing eyes; run `bloom.sh` on the
 ## Glowing-eye episode
 
 `nur.py <shot> still <t>` or `bash rs.sh <shot> [fps]` renders one shot of episode 1; `nur_lib.py` holds sets, actors, mouth and gestures; `nur_shots.json` the narration and durations. Needs the narration clips `../render/nNN.wav` and `nur_audio.wav`.
+
+## Nature and voices (episode 1)
+- `nature.py`: soft storybook scenery (heart-shaped veined leaves, blossom, smooth boulders, hazy mountains, vines, night sky, blurred leaf frame). `nur_lib.py` loads it last.
+- `nur_audio.py`: mixes the narrator with one voice per character (`vA.wav`, `vB.wav`, `vC.wav`) and writes `stems.npz`, which drives the mouths. Run it before rendering talking scenes.
+- The characters' lines give the meaning of Kahf 10, 14, 16 and 19. They are not a verbatim translation; have a knowledgeable person check them.
