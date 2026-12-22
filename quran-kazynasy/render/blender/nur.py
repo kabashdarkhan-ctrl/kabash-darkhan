@@ -356,10 +356,10 @@ elif SH==26:
             g.location=(x+(-.75,.8,-.35,.45)[i]+.35*S5(t*.7+i*2),y+2.2+i*.6+.4*S5(t*.5+i),.72+.18*i+.14*S5(t*1.7+i));g.rotation_euler=(.25,0,.8*S5(t*.6+i)+i)
             for q,o in zip((-1,1),w_): o.rotation_euler=(0,-q*(.35+.8*S5(t*15+i)),0)
         camera((x,y,.98+.012*S5(t*3.4)),(float(px(y+5)),y+5,.86),32,4,(x,y+3,.6))
-r=S.render;r.engine='CYCLES';cy=S.cycles;cy.device='CPU';cy.samples=int(os.environ.get('SPP',6));cy.use_adaptive_sampling=True;cy.adaptive_threshold=.05;cy.max_bounces=4;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.denoising_prefilter='FAST';cy.seed=3
+r=S.render;r.engine='CYCLES';cy=S.cycles;cy.device='CPU';cy.samples=int(os.environ.get('SPP',4));cy.use_adaptive_sampling=True;cy.adaptive_threshold=.05;cy.max_bounces=4;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.denoising_prefilter='FAST';cy.seed=3
 r.resolution_x=int(os.environ.get('W',960));r.resolution_y=r.resolution_x*9//16;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.view_settings.exposure=.08;r.image_settings.file_format='PNG';r.use_persistent_data=True;r.threads_mode='FIXED';r.threads=int(os.environ.get('TH',2))
 FPS=float(os.environ.get('FPS',12));D_='n%02d'%SH
-finish(SH)
+finish(SH);cy.use_light_tree=False;cy.max_bounces=3;cy.diffuse_bounces=2;cy.glossy_bounces=1;cy.transmission_bounces=1;cy.transparent_max_bounces=4
 if A[1]=='still': lst=[(f'st_{SH:02d}_{i}.png',float(t)) for i,t in enumerate(A[2:])]
 else: os.makedirs(D_,exist_ok=True);n=int(round(DUR*FPS))+1;lst=[(f'{D_}/{i:04d}.png',i/FPS) for i in range(int(A[2]),n,int(A[3]))]
 _c0=camera;_fr=[None]
