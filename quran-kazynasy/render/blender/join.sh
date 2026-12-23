@@ -13,4 +13,4 @@ C=json.load(open('cut.json'));sr,x=wf.read('ep_audio.wav');o={};t=0
 for n in range(1,28): a,b=C[str(n)];o[n]=(t,t+b-a);t+=b-a
 wf.write('v2/a.wav',sr,np.concatenate([x[round(o[int(n)][0]*sr):round(o[int(n)][1]*sr)] for n in sys.argv[1:]]))
 P
-ffmpeg -y -loglevel error -i v2/v.mp4 -i v2/a.wav -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k -shortest -movflags +faststart $OUT; ffprobe -v error -show_entries format=duration,size -of csv=p=0 $OUT
+ffmpeg -y -loglevel error -i v2/v.mp4 -i v2/a.wav -c:v copy -af volume=-1.2dB,alimiter=limit=0.8:level=0 -ar 48000 -c:a aac -b:a 192k -shortest -movflags +faststart $OUT; ffprobe -v error -show_entries format=duration,size -of csv=p=0 $OUT

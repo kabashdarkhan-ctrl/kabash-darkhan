@@ -10,15 +10,23 @@ def bp(x,a,b): return sosfilt(butter(2,[a,b],'band',fs=sr,output='sos'),x)
 def lp(x,a): return sosfilt(butter(2,a,'low',fs=sr,output='sos'),x)
 def env(n,at,dc): t=np.arange(n)/sr;return np.minimum(1,t/at)*np.exp(-np.maximum(0,t-at)/dc)
 def grains(n,dens,lo,hi): x=np.zeros(n);m=R.poisson(dens*n/sr);x[R.integers(0,n,m)]=R.normal(size=m)*R.uniform(.2,1,m);return bp(x,lo,hi)
+KIND=os.environ.get('STEP','soft')
+def load(k): return [wf.read(f)[1].astype(float)/32768 for f in sorted(glob.glob(f'fs/{k}_*.wav'))]
+import glob
+GRAVEL=load('gravel');POOL=GRAVEL if KIND=='soft' else load('boots');_last=[-1]
+def take(rate,cut,at,POOL=POOL):
+    k=int(R.integers(len(POOL)))
+    if k==_last[0]: k=(k+1)%len(POOL)
+    _last[0]=k;x=POOL[k];x=np.interp(np.arange(0,len(x),rate),np.arange(len(x)),x);x=np.pad(x,(0,int(.06*sr)));x=lp(lp(x,cut),cut*1.3);x=sosfilt(butter(2,70,'high',fs=sr,output='sos'),x)
+    n=int(at*sr);x[:n]*=np.sin(np.linspace(0,1.5708,n))**2;m=int(.05*sr);x[-m:]*=np.linspace(1,0,m);return x/np.sqrt(np.mean(x**2)+1e-12)*.10
 def step(surf,soft=1.):
-    # heel, then the roll onto the toes
-    n=int(.34*sr);out=np.zeros(n);p=R.uniform(.9,1.12)
-    th=lp(R.normal(size=n),150*p)*env(n,.004,.030);out+=th/np.abs(th).max()*.55
-    b=dict(sand=(700,4200),stone=(500,3000),cave=(450,2800),rug=(200,900))[surf]
-    for t0,g,d in((0,1.,.050),(R.uniform(.085,.12),.62,.070)):
-        i=int(t0*sr);m=n-i;c=bp(R.normal(size=m),b[0]*p,b[1]*p)*env(m,.012,d);k=grains(m,2600,b[0],b[1]*1.5)*env(m,.010,d*1.2);out[i:]+=(c/np.abs(c).max()*.30+k/np.abs(k).max()*.34)*g*(.6 if surf=='stone' else 1)
-    return out*soft*R.uniform(.8,1.1)
-def paw(surf): n=int(.10*sr);c=bp(R.normal(size=n),900,5200)*env(n,.004,.016);t=lp(R.normal(size=n),240)*env(n,.003,.018);return c/np.abs(c).max()*.30+t/np.abs(t).max()*.35
+    # a real recorded step: soft heel, quieter roll onto the toes, a low warm body
+    c=dict(sand=2300,stone=2900,cave=2400,rug=1100)[surf];n=int(.42*sr);out=np.zeros(n);h=take(R.uniform(.80,.92),c,.010);t=take(R.uniform(.88,1.0),c*.8,.020);out[:len(h)]+=h[:n];i=int(R.uniform(.095,.125)*sr);m=min(len(t),n-i);out[i:i+m]+=t[:m]*.42
+    if KIND!='soft':
+        x=take(R.uniform(.85,1.),c,.015,GRAVEL)*(.30 if surf in('sand','cave') else .12);out[:len(x)]+=x[:n]
+    b=int(.12*sr);q=np.arange(b)/sr;out[:b]+=.10*np.sin(6.2832*(105*q-160*q*q))*np.hanning(b)
+    return out*soft*R.uniform(.88,1.06)
+def paw(surf): x=take(R.uniform(1.25,1.45),1700,.008,GRAVEL);return x[:int(.12*sr)]*np.linspace(1,0,min(len(x),int(.12*sr)))
 def rustle(d=.38): n=int(d*sr);x=bp(R.normal(size=n),1300,6500)+.7*grains(n,1500,1800,7000);e=np.hanning(n)*(.55+.45*np.interp(np.arange(n),np.linspace(0,n,14),R.uniform(0,1,14)));x=x*e;return x/np.abs(x).max()
 def coin(): n=int(.5*sr);t=np.arange(n)/sr;f=R.uniform(.93,1.08);return sum(a*np.sin(6.2832*q*f*t)*np.exp(-t/d) for q,a,d in((3900,.5,.10),(6100,.35,.07),(8700,.22,.05),(11900,.12,.03)))
 def chirp(): 
@@ -52,13 +60,17 @@ for s in json.load(open('nur_shots.json')):
     if os.path.exists(f'steps_{n:02d}.pkl'):
         L,C=pickle.load(open(f'steps_{n:02d}.pkl','rb'));C={round(q[0]*50):q for q in C};A={}
         for r in L: A.setdefault((r[2],r[1]),[]).append(r)
+        near={}
+        for (kind,k_),rs in A.items():
+            if kind=='man' and any(r[3] is not None for r in rs): near[k_]=np.mean([np.linalg.norm(np.array(r[4])-np.array(C[round((r[0]-rs[0][0])*50)][1])) for r in rs])
+        LEAD={k_:(1.,.40,.28)[min(2,q)] for q,k_ in enumerate(sorted(near,key=near.get))}
         for (kind,_),rs in A.items():
             pv=None;last=-9
             for r in rs:
                 t,w,loc=r[0]-rs[0][0],r[3],r[4];cam=C[round(t*50)];d=np.array(loc)-np.array(cam[1]);D=np.linalg.norm(d);pan=float(np.clip(np.dot(d,cam[2])/max(D,.1)*1.1,-.7,.7));g=min(1.,3.6/max(D,1.))**1.35
                 if pv is not None and w is not None and pv[0] is not None:
                     q0,q1=pv[0][0],w[0];m=2 if kind=='man' else 4
-                    if np.floor(q0*m)!=np.floor(q1*m) and w[1]>.12: put(step(SURF.get(n,'sand')) if kind=='man' else paw(''),t,(.30 if kind=='man' else .13)*g*(.45+.55*w[1]),pan);ns+=1
+                    if np.floor(q0*m)!=np.floor(q1*m) and w[1]>.12: put(step(SURF.get(n,'sand')) if kind=='man' else paw(''),t,(.27*LEAD.get(_,.32) if kind=='man' else .045)*g*(.5+.5*w[1]),pan);ns+=1
                 if kind=='man' and pv is not None and w is None and pv[1] is not None:
                     sp=np.abs(r[5]-pv[1]).max()*50+abs(r[6]-pv[2])*25
                     if sp>.55 and t-last>.55: put(rustle(R.uniform(.28,.5)),t-.06,.050*g*min(1.6,sp),pan);last=t;nr+=1
@@ -88,6 +100,6 @@ for s in json.load(open('nur_shots.json')):
     act=np.flatnonzero(np.abs(V)>.01)/sr;dk=np.convolve((np.abs(V)>.01).astype(float)[::441],np.hanning(41)/20,'same');dk=1-.35*np.clip(np.interp(np.arange(N),np.arange(len(dk))*441,dk),0,1)
     X=F*dk[:,None]+V[:,None];i0,i1=int(round(a*sr)),int(round(b*sr));X=X[i0:i1];f=int(.012*sr);X[:f]*=np.linspace(0,1,f)[:,None];X[-f:]*=np.linspace(1,0,f)[:,None]
     tot.append(X);info.append((n,round(b-a,1),'voice',round(act[0]-a,2),round(b-act[-1],2),'steps',ns,'cloth',nr))
-X=np.concatenate(tot);X=np.tanh(X*1.1)/1.1;X*=.85/np.abs(X).max();wf.write('ep_audio.wav',sr,(X*32767).astype('i2'))
+X=np.concatenate(tot);X=np.tanh(X*1.1)/1.1;X*=.85/np.abs(X).max();wf.write(os.environ.get('WAV','ep_audio.wav'),sr,(X*32767).astype('i2'))
 for q in info: print(*q)
 print('total',len(X)/sr)
