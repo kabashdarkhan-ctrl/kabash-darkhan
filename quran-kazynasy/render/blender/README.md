@@ -26,4 +26,4 @@ Style `N` (`doll.py`): faceless figures with glowing eyes; run `bloom.sh` on the
 - `cut.json` – әр көріністен қай секундтар алынатыны (сөз арасындағы паузалар осы жерде қысқарады).
 - `queue2.sh` кадрларды шығарады, `join.sh 1 2 3 …` дайын көріністерді қосады.
 
-Қадам жазбалары (`fs/`, репоға салынбаған) Ubuntu-дың `cdogs-sdl-data` пакетінен алынған: `gravel` – Ali_6868, CC0; `boots` – swuing, freesound.org/s/38873, CC BY 3.0 (`STEP=boots` қолданылса, видеоның сипаттамасында авторын көрсету керек).
+Қадам жазбалары (`fs/`, репоға салынбаған) Ubuntu-дың `cdogs-sdl-data` пакетінен алынған: `gravel` – Ali_6868, CC0; `boots` – swuing, freesound.org/s/38873, CC BY 3.0 (`STEP=boots`, `sandal`, `earth` – swuing; `stone` – swuing және ceberation, freesound.org/s/235524; екеуі де CC BY 3.0, видеоның сипаттамасында авторын көрсету керек).

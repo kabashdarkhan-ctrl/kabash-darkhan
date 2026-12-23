@@ -13,7 +13,9 @@ def grains(n,dens,lo,hi): x=np.zeros(n);m=R.poisson(dens*n/sr);x[R.integers(0,n,
 KIND=os.environ.get('STEP','soft')
 def load(k): return [wf.read(f)[1].astype(float)/32768 for f in sorted(glob.glob(f'fs/{k}_*.wav'))]
 import glob
-GRAVEL=load('gravel');POOL=GRAVEL if KIND=='soft' else load('boots');_last=[-1]
+GRAVEL=load('gravel');POOL=GRAVEL if KIND=='soft' else load({'sandal':'boots','stone':'tile','earth':'grass'}.get(KIND,'boots'))
+# kind: pitch, brightness, attack, toe level, gravel texture, low body, other walkers, level
+TUNE=dict(boots=(1,1,1,.42,1,1,1,1),soft=(1,1,1,.42,0,1,1,1),sandal=(1.12,.55,2.2,.60,.35,.5,.35,1.05),stone=(1.05,1.5,.6,.55,.25,.4,.7,.85),earth=(1.5,.7,1.5,.35,.9,.6,.6,1.0))[KIND];_last=[-1]
 def take(rate,cut,at,POOL=POOL):
     k=int(R.integers(len(POOL)))
     if k==_last[0]: k=(k+1)%len(POOL)
@@ -21,11 +23,12 @@ def take(rate,cut,at,POOL=POOL):
     n=int(at*sr);x[:n]*=np.sin(np.linspace(0,1.5708,n))**2;m=int(.05*sr);x[-m:]*=np.linspace(1,0,m);return x/np.sqrt(np.mean(x**2)+1e-12)*.10
 def step(surf,soft=1.):
     # a real recorded step: soft heel, quieter roll onto the toes, a low warm body
-    c=dict(sand=2300,stone=2900,cave=2400,rug=1100)[surf];n=int(.42*sr);out=np.zeros(n);h=take(R.uniform(.80,.92),c,.010);t=take(R.uniform(.88,1.0),c*.8,.020);out[:len(h)]+=h[:n];i=int(R.uniform(.095,.125)*sr);m=min(len(t),n-i);out[i:i+m]+=t[:m]*.42
-    if KIND!='soft':
-        x=take(R.uniform(.85,1.),c,.015,GRAVEL)*(.30 if surf in('sand','cave') else .12);out[:len(x)]+=x[:n]
-    b=int(.12*sr);q=np.arange(b)/sr;out[:b]+=.10*np.sin(6.2832*(105*q-160*q*q))*np.hanning(b)
-    return out*soft*R.uniform(.88,1.06)
+    P,br,at,toe,gr,low,_o,lv=TUNE;c=dict(sand=2300,stone=2900,cave=2400,rug=1100)[surf]*br;n=int(.42*sr);out=np.zeros(n);h=take(R.uniform(.80,.92)*P,c,.010*at);t=take(R.uniform(.88,1.0)*P,c*.8,.020*at);out[:len(h)]+=h[:n];i=int(R.uniform(.095,.125)*sr);m=min(len(t),n-i);out[i:i+m]+=t[:m]*toe
+    if gr:
+        x=take(R.uniform(.85,1.),2300*min(1,br*1.2),.015,GRAVEL)*gr*(.30 if surf in('sand','cave') else .12);k=min(n,len(x));out[:k]+=x[:k]
+    if KIND=='earth': out=sosfilt(butter(2,110,'high',fs=sr,output='sos'),out);out*=.10/(np.sqrt(np.mean(out[:int(.2*sr)]**2))+1e-9)
+    b=int(.12*sr);q=np.arange(b)/sr;out[:b]+=.10*low*np.sin(6.2832*(105*q-160*q*q))*np.hanning(b)
+    return out*soft*lv*R.uniform(.88,1.06)
 def paw(surf): x=take(R.uniform(1.25,1.45),1700,.008,GRAVEL);return x[:int(.12*sr)]*np.linspace(1,0,min(len(x),int(.12*sr)))
 def rustle(d=.38): n=int(d*sr);x=bp(R.normal(size=n),1300,6500)+.7*grains(n,1500,1800,7000);e=np.hanning(n)*(.55+.45*np.interp(np.arange(n),np.linspace(0,n,14),R.uniform(0,1,14)));x=x*e;return x/np.abs(x).max()
 def coin(): n=int(.5*sr);t=np.arange(n)/sr;f=R.uniform(.93,1.08);return sum(a*np.sin(6.2832*q*f*t)*np.exp(-t/d) for q,a,d in((3900,.5,.10),(6100,.35,.07),(8700,.22,.05),(11900,.12,.03)))
@@ -63,7 +66,7 @@ for s in json.load(open('nur_shots.json')):
         near={}
         for (kind,k_),rs in A.items():
             if kind=='man' and any(r[3] is not None for r in rs): near[k_]=np.mean([np.linalg.norm(np.array(r[4])-np.array(C[round((r[0]-rs[0][0])*50)][1])) for r in rs])
-        LEAD={k_:(1.,.40,.28)[min(2,q)] for q,k_ in enumerate(sorted(near,key=near.get))}
+        LEAD={k_:(1.,.40*TUNE[6],.28*TUNE[6])[min(2,q)] for q,k_ in enumerate(sorted(near,key=near.get))}
         for (kind,_),rs in A.items():
             pv=None;last=-9
             for r in rs:
