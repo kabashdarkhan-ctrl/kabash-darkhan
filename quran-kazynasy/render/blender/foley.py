@@ -96,7 +96,7 @@ for s in json.load(open('nur_shots.json')):
     if n==25: x=bp(R.normal(size=N),2500,9000)*(.7+.3*np.sin(np.arange(N)/sr*5));put(x/np.abs(x).max(),0,.012)
     if n in CAVE:
         for j in(0,1): F[:,j]=room(F[:,j],.9,.30)
-    D=norm(rd(f'../render/n{n:02d}.wav'));at0=VS.get(n,1.)
+    _p=f"{os.environ.get('NAR','../render')}/n{n:02d}.wav";D=norm(rd(_p if os.path.exists(_p) else f'../render/n{n:02d}.wav'));at0=VS.get(n,1.)
     if n not in MIX: D=squeeze(D)
     for w,f,t,at,g in MIX.get(n,[('D',0,len(D)/sr,at0,1)]):
         v=(D if w=='D' else CH[w])[int(f*sr):int(t*sr)].copy();k=min(int(.012*sr),len(v)//4);v[:k]*=np.linspace(0,1,k);v[-k:]*=np.linspace(1,0,k);i=int(at*sr);v=v[:N-i];V[i:i+len(v)]+=v*g
