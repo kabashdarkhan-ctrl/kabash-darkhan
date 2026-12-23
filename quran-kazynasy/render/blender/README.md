@@ -18,3 +18,10 @@ Style `N` (`doll.py`): faceless figures with glowing eyes; run `bloom.sh` on the
 - `nature.py`: soft storybook scenery (heart-shaped veined leaves, blossom, smooth boulders, hazy mountains, vines, night sky, blurred leaf frame). `nur_lib.py` loads it last.
 - `nur_audio.py`: mixes the narrator with one voice per character (`vA.wav`, `vB.wav`, `vC.wav`) and writes `stems.npz`, which drives the mouths. Run it before rendering talking scenes.
 - The characters' lines give the meaning of Kahf 10, 14, 16 and 19. They are not a verbatim translation; have a knowledgeable person check them.
+
+## Қозғалыс пен дыбыс (түзетілген нұсқа)
+
+- `moves.py` – адам жүрісі: қадам жүрген жолға сай басылады, қол қарама-қарсы сермеледі, етек аяқпен қозғалады; ит төрт аяғын кезек басады; көрпе жамылып, қырынан ұйықтау және одан тұру.
+- `foley.py` – желдің шуы жоқ дыбыс жолы. Қадам, киім, тиын дыбыстары `python nur.py <көрініс> steps` шығарған қозғалыс жазбасынан дәл уақытымен қойылады.
+- `cut.json` – әр көріністен қай секундтар алынатыны (сөз арасындағы паузалар осы жерде қысқарады).
+- `queue2.sh` кадрларды шығарады, `join.sh 1 2 3 …` дайын көріністерді қосады.
