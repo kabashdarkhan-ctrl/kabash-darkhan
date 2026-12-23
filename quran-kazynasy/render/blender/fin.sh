@@ -12,7 +12,7 @@ open('v3/list.txt','w').write('\n'.join(L))
 P
 ffmpeg -y -loglevel error -f concat -safe 0 -i v3/list.txt -c copy v3/v.mp4
 O=../../output
-ffmpeg -y -loglevel error -i v3/v.mp4 -i ep_audio2.wav -i $O/1-seriya-oblojka.jpg -map 0:v -map 1:a -map 2 -c:v copy -disposition:v:1 attached_pic -af volume=-1.2dB,alimiter=limit=0.8:level=0,afade=t=out:st=208.3:d=.5 -ar 48000 -c:a aac -b:a 192k -movflags +faststart $O/1-seriya-tolyq.mp4
+ffmpeg -y -loglevel error -i v3/v.mp4 -i ep_audio2.wav -i $O/1-seriya-oblojka.jpg -map 0:v -map 1:a -map 2 -c:v copy -disposition:v:1 attached_pic -af volume=-1.2dB,alimiter=limit=0.8:level=0,afade=t=out:st=208.3:d=0.5 -ar 48000 -c:a aac -b:a 192k -movflags +faststart $O/1-seriya-tolyq.mp4
 ffprobe -v error -show_entries stream=codec_name,duration -of csv=p=0 $O/1-seriya-tolyq.mp4; ls -la $O/1-seriya-tolyq.mp4
 ffmpeg -hide_banner -i $O/1-seriya-tolyq.mp4 -map 0:v:0 -vf scale=480:-1,freezedetect=n=0.0004:d=1.2,blackdetect=d=.3 -f null - 2>&1 | grep -E "freeze_|black_start" &
 ffmpeg -hide_banner -i $O/1-seriya-tolyq.mp4 -vn -af ebur128=peak=true -f null - 2>&1 | grep -E "I: |Peak:" | tail -2 & wait
