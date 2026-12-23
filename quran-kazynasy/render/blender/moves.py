@@ -52,6 +52,7 @@ def _at(s,t,loc=None,rz=None,yaw=0,pit=0,roll=0,walk=None,lie=0.,turn=0.,R='rest
         skirt(s,(0,0),(0,0),0,sm(0,.5,lie))
         for c in s.g.children:
             if c.name.startswith('belt'): c.hide_render=lie>.3
+            if c.name.startswith(('bag','strap')): c.hide_render=lie>.7
         return
     if walk is None:
         _at0(s,t,loc,rz,yaw=yaw,pit=pit,roll=roll,R=R,L=L,**k);skirt(s,(0,0),(0,0))
@@ -91,8 +92,8 @@ class Blanket:
         s.nx,s.ny,s.s=nx,ny,scale;s.U,s.V=np.meshgrid(np.linspace(-1,1,nx),np.linspace(0,1,ny),indexing='ij');ix=np.arange(nx*ny).reshape(nx,ny);F=np.stack([ix[:-1,:-1],ix[1:,:-1],ix[1:,1:],ix[:-1,1:]],-1).reshape(-1,4)
         s.g=empty();s.o=poly('blanket',np.zeros((nx*ny,3)),F,cloth(col,1.3),par=s.g);s.o.data.materials.append(cloth(band,1.3));vv=np.tile(np.arange(ny-1)/(ny-1),nx-1);mi=(((vv>.05)&(vv<.085))|((vv>.105)&(vv<.12))|((vv>.90)&(vv<.935))).astype('i4');s.o.data.polygons.foreach_set('material_index',mi);m=s.o.modifiers.new('t','SOLIDIFY');m.thickness=.022;m.offset=1
         s.n1=noise2(s.U*.7,s.V*1.7,.55,11,3);s.n2=noise2(s.U*.9+3,s.V*1.7,.22,12,2)
-    def at(s,loc,rz,turn=0.,up=0.,breath=0.,w=.62):
-        top=.31*(1-up)+.12*up;X=s.U*w*(1+.05*np.sin(s.V*9))+.02*s.n1;Y=top+(-.86-top)*s.V+.05*s.n1*s.V+.03*np.sin(s.U*3+1)
+    def at(s,loc,rz,turn=0.,up=0.,breath=0.,w=.62,cover=0.):
+        top=(.31+cover)*(1-up)+.12*up;X=s.U*w*(1+.05*np.sin(s.V*9))+.02*s.n1;Y=top+(-.86-top)*s.V+.05*s.n1*s.V+.03*np.sin(s.U*3+1)
         k=turn*.30*(1-up);H=lambda a:np.array(a,float);hp=H((0,0.));kn=[H((.10+k,-.30-.03*abs(turn)))*(1-up)+H((.33,-.19))*up,H((-.08+k*.75,-.31))*(1-up)+H((-.33,-.19))*up];an=[H((.09-k*.25,-.66+.14*abs(turn)))*(1-up)+H((.02,-.32))*up,H((-.08-k*.25,-.68+.14*abs(turn)))*(1-up)+H((-.02,-.32))*up]
         def bump(a,b,h0,h1,r):
             a=H(a);b=H(b);d=b-a;q=np.clip(((X-a[0])*d[0]+(Y-a[1])*d[1])/max(1e-6,d@d),0,1);D=np.hypot(X-a[0]-q*d[0],Y-a[1]-q*d[1]);return (h0+(h1-h0)*q)/(1+(D/r)**4.2)

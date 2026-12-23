@@ -283,7 +283,7 @@ elif SH in(11,12,13,14,15,16,18,19,20):
             e=t/DUR
             for i,a in enumerate(ac):
                 tn=(.75,-.55,-.8)[i];mv=sm(3.0,4.7,t) if SH==15 and i==0 else 0;tn=tn+(-.65-tn)*mv if not (SH==15 and i==0) else -.6+1.35*mv;br=S5(t*1.45+i*1.7);z=(.05,0,-.05)[i]
-                a.at(t,lie=1.,turn=tn,bl=.07,R='sleep2',L='sleep2',yaw=.25*tn,pit=.10+.012*br,roll=.02*br,rz=z,smile=.25,mw=.3);x,y,_=sp[i];BK[i].at((x,y,0),z,tn,0,br);PL[i].location=(x-math.sin(z)*.80*a.s,y+math.cos(z)*.80*a.s,.09);PL[i].rotation_euler=(0,0,z)
+                a.at(t,lie=1.,turn=tn,bl=.10,happy=.62,R='sleep3',L='sleep3',yaw=-.45*tn,pit=.50+.012*br,roll=.02*br,rz=z,smile=.25,mw=.3);x,y,_=sp[i];BK[i].at((x,y,0),z,tn,0,br,cover=.13);PL[i].location=(x-math.sin(z)*.80*a.s,y+math.cos(z)*.80*a.s,.09);PL[i].rotation_euler=(0,0,z)
             dg.at(t,(.35,4.05,.03),3.1416 if SH!=16 else .25,.12*S5(t*.4),.12,bl=.35 if SH!=16 else None)
             if SH==13: fr(t);fr.light.energy=63*(1-.75*e);bg.inputs[1].default_value=.10-.05*e;camera((-.9+.5*e,-3.4,2.35-.15*e),(.05,.25,.2),34,4,(0,.1,.3))
             elif SH==14: a=-.95+.75*e;aim(sun,(12*S5(a),11,3.6+3.4*e),(0,3,0));camera((-.35,-3.45,1.95),(.2,1.3,.55),32,5,(0,.4,.4))
