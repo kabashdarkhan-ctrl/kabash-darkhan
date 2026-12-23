@@ -27,3 +27,5 @@ Style `N` (`doll.py`): faceless figures with glowing eyes; run `bloom.sh` on the
 - `queue2.sh` кадрларды шығарады, `join.sh 1 2 3 …` дайын көріністерді қосады.
 
 Қадам жазбалары (`fs/`, репоға салынбаған) Ubuntu-дың `cdogs-sdl-data` пакетінен алынған: `gravel` – Ali_6868, CC0; `boots` – swuing, freesound.org/s/38873, CC BY 3.0 (`STEP=boots`, `sandal`, `earth` – swuing; `stone` – swuing және ceberation, freesound.org/s/235524; екеуі де CC BY 3.0, видеоның сипаттамасында авторын көрсету керек).
+
+1-серия: `STEP=sandal WAV=ep_audio.wav python foley.py`, сосын `OUT=1-seriya.mp4 bash join.sh $(seq 1 27)`. 17-көрініске (жыл мезгілдері) камераның баяу жақындауы бөлек қосылған: `scale=7680:-1,zoompan=z='1+0.09*on/214':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)*0.62':d=1:s=1920x1080:fps=24`.
