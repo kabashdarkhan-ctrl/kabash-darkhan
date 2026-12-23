@@ -2,7 +2,7 @@
 import sys,os
 A=sys.argv[1:];SH=int(A[0]);sys.argv=sys.argv[:1];exec(open('nur_lib.py').read())
 import json
-import json;DUR={s['n']:s['dur'] for s in json.load(open('ep2w/nur_shots.json'))}[SH];S5=math.sin;_z=np.load('ep2w/stems.npz');_env.update({k:_z[k] for k in _z.files})
+import json;DUR={s['n']:s['dur'] for s in json.load(open('ep2w/nur_shots.json'))}.get(SH,5.);S5=math.sin;_z=np.load('ep2w/stems.npz');_env.update({k:_z[k] for k in _z.files})
 WARM=(1,.64,.38);RIM=(1,.66,.40)
 def day(elev=7,k=.30,sunp=(-4,-3.2,2.9),e=2.7,fill=26,rim=95): 
     r=world(elev,230,k);r+=(Lt('SUN',sunp,(0,0,1),e,WARM,.06),Lt('AREA',(2.2,-3,2.4),(0,0,1.1),fill,(1,.74,.55),2.2))
@@ -275,7 +275,7 @@ elif SH==107:
         for i in range(14): q=(t*.45+i/14)%1;DU.put(i,((-1)**i*(.5+1.3*q+(i%5)*.35),y+1.2+q*2.2,.25+.6*q),.5+1.3*q,.34*math.sin(q*3.14))
 elif SH==108:
     sandy(6);house(-4.2,3.2,3.4,2.9,.9,0);house(4.4,3.0,3.3,2.6,-.85,1);house(-4.8,-1.2,3.2,2.6,1.35,2);house(5.0,-1.2,3.2,3.0,-1.35,3);kaaba((0,20,0),1.15);town(cy=20,r0=9,r1=24,n=36,skip=lambda x,y:y<9 and abs(x)<9);C=[Act(o) for o in TOWN]
-    pos=((-1.55,.7,.5),(-.35,1.35,.05),(1.25,.9,-.6));R1=lpath((2.6,4.6),(-.45,-1.05));R2=lpath((-1.9,5.2),(.10,-1.0))
+    pos=((-1.55,.7,.5),(-.35,1.35,.05),(1.25,.9,-.6));R1=lpath((1.95,4.6),(-.43,-1.05));R2=lpath((-1.0,5.2),(.0,-.5))
     def frame(t):
         e=t/DUR
         for i,(x,y,r) in enumerate(pos): C[i].at(t,(x,y,0),r+.12*S5(t*.8+i),yaw=(.5,-.5,.45)[i]*S5(t*1.1+i),pit=.05,smile=-.55,R=('chest','clasp','open')[i],L=('rest','clasp','chest')[i],op=.25*max(0,S5(t*7+i*2))*(int(t/1.3)%3==i),big=1.08)
@@ -285,7 +285,7 @@ elif SH in(109,119,120,113,110,124):
     if SH==109:
         sandy(6);house(-2.6,3.3,3.6,2.9,.25,0);house(2.9,4.4,3.2,2.5,-.3,2);kaaba((8.5,24,0),1.15);town(cx=8,cy=24,r0=9,r1=24,n=30,skip=lambda x,y:y<12);T=tree(smat('#5f8038',.7,4,.2,.02,.3),smat('#6b4a30'),4,3200);T.location=(3.4,1.6,0)
         def frame(t):
-            e=t/DUR;k=sm(2.9,3.6,t);G.at(t,(.34,.05,0),-.75,yaw=-.25,pit=-.26,smile=-.45+.9*sm(5,6.2,t),op=voice(SH,t,'A'),R=blend('chest','clasp',k,-1),L='clasp',big=1.08);A_.at(t,(-.42,.12,0),.62,yaw=.30,pit=.20,op=voice(SH,t,'B'),smile=.55,L=blend('rest','chest',ges(t,3.4,7.0),1),lean=.05);camera((.15-.25*e,-4.1+.45*e,1.12),(-.05,.1,.80),46,4,(0,0,.9))
+            e=t/DUR;k=sm(2.9,3.6,t);G.at(t,(.34,.05,0),-.75,yaw=-.25,pit=-.26,smile=-.45+.9*sm(5,6.2,t),op=voice(SH,t,'A'),R=blend('chest','clasp',k,-1),L='clasp',big=1.08);A_.at(t,(-.42,.12,0),.62,yaw=.30,pit=.20,op=voice(SH,t,'B'),smile=.55,L=blend('rest','chest',ges(t,3.4,7.0),1),lean=.05);camera((.15-.25*e,-4.5+.35*e,1.15),(-.05,.1,.92),42,4,(0,0,.9))
     elif SH in(119,120):
         sandy(4,amb=.32,sun=(-9,-3,3.6),e=4.0,elev=5,sc=(1,.62,.36));kaaba((2.6,11,0),1.15);town(cx=2.6,cy=11,r0=13,r1=26,n=36,skip=lambda x,y:y<3);C=[Act(o) for o in TOWN[:3]];PP=[cpath(4.2,i*2.1,.18,(2.6,11)) for i in range(3)]
         def frame(t):
@@ -330,6 +330,13 @@ elif SH in(111,112):
             g=ges(t,5.0,6.9);S1.at(t,(-2.35,-.35,0),.55-.5*sm(4.6,5.2,t),op=voice(SH,t,'C'),R=blend('rest','open',g,-1),L=blend('rest','open',g,1),yaw=.45-.4*sm(5.8,6.2,t),big=1.1,smile=.0,roll=.05*g);S2.at(t,(2.75,.7,0),-.6,yaw=-.35,R='chest' if t>4 else 'rest',big=1.08,smile=-.1);R_.at(t,bob=0);[b.at(t) for b in BN]
             for i in range(8): q=(t-3.7-i*.09)/1.7;DU.put(i,(.3+(-1)**i*(.8+1.2*q),.6+.4*(i%3),.2+.4*q),.5+1.0*max(0,q),.40*math.sin(min(1,max(0,q))*3.14))
             camera((.9-.9*e,-7.0+.4*e,1.6),(0,.5,1.3),34,8,(0,-.4,1.3))
+elif SH==130:
+    # cover picture: room for the title on the left
+    sandy(11,sun=(-7,-5,4.6),e=3.8,elev=6,sc=(1,.68,.42));B=base_soldiers(3);R_=Ranks(B,np.arange(-9,10,1.25),np.arange(7,17,1.3));BN=[Banner((x,6.4,0),'#8c2f28',3.6,1.2,ph=x) for x in(-1.2,5.6)];el=Elephant();G=kid();B0=Bird(1.);rn=random.Random(9);V=[B0]+[Bird(rn.uniform(.9,1.3),B0) for _ in range(20)];Q=[(rn.uniform(.6,7),rn.uniform(4,12),rn.uniform(4.9,7.6)) for _ in V]
+    def frame(t):
+        el.at(t,(2.0,1.2,0),-.35,curl=.75,walk=0);G.at(t,(.35,-.7,0),.1,happy=.6,smile=.7,R=pose('raise',-1),big=1.1);R_.at(t);[b.at(t) for b in BN]
+        for b,l in zip(V,Q): b.at(t,l,-.4,pit=.06)
+        B0.at(t,(.62,-.6,2.45),-.25,pit=-.1);camera((-.55,-7.5,1.5),(-.55,1,1.62),36,8,(.8,0,1.2))
 elif SH==114:
     sandy(6,sun=(-9,3,3.6),e=4.0,elev=6,sc=(1,.62,.36),amb=.36,mx=34);Lt('AREA',(4,-8,6),(0,10,8),900,(1,.82,.70),7);B0=Bird(1.);rn=random.Random(6);V=[];Q=[]
     for g_ in range(7):
