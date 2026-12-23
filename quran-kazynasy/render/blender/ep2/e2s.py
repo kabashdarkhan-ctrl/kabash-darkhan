@@ -101,11 +101,11 @@ GIRL=dict(tunic='#f2d9c0',cloak='#c4577a',seed=31,s=.68,hat='tail',hatc='#e58fa6
 ATA=dict(tunic='#f1e7d6',cloak='#4f6a4a',seed=32,s=1.04,hat='wrap',hatc='#f3ecdd',belt='#6b4527')
 KING=dict(tunic='#5a2a5e',cloak='#2b1b3a',seed=33,s=1.10,hat='wrap',hatc='#d9a441',belt='#d9a441')
 _steel=None
-def soldier(i,loc=(0,0,0),rz=0,spear=True):
+def soldier(i,loc=(0,0,0),rz=0,spear=True,hold=0):
     global _steel
     if _steel is None:
         _steel=plain('#8f9298',.38,14,.25);nd=_steel.node_tree.nodes['Principled BSDF'] if 'Principled BSDF' in _steel.node_tree.nodes else next(n for n in _steel.node_tree.nodes if n.type=='BSDF_PRINCIPLED');nd.inputs['Metallic'].default_value=.75
-    a=Act(dict(tunic='#6a5140',cloak=('#7a2f26','#6d3a22','#5f2f34')[i%3],seed=40+i,s=(1.05,.99,1.08,1.02)[i%4],hat='cap',hatc='#6f6a62',hat2='#8a857b',belt='#3a2618'),loc,rz)
+    K_=dict(top=1.0,tip=_steel) if hold==1 else dict(top=0) if hold==2 else {};spear=spear and not hold;a=(Grand if hold else Act)(dict(tunic='#6a5140',cloak=('#7a2f26','#6d3a22','#5f2f34')[i%3],seed=40+i,s=(1.05,.99,1.08,1.02)[i%4],hat='cap',hatc='#6f6a62',hat2='#8a857b',belt='#3a2618'),loc,rz,**K_)
     H=HRX*1.13;v,f=iso(lambda P:smax(smax(ell(P,(0,0,.0),H),-ell(P,(0,0,0),HRX*1.07),.01),.40*HRX[2]-P[...,2]+.12*P[...,1]*-1,.02),(-.4,-.4,-.1),(.4,.4,.4),80);poly('helm',v,f,_steel,par=a.h)
     cyl((0,0,H[2]*.95),(0,0,H[2]+.13),.035,_steel,.004,par=a.h);tube('rim',[(math.cos(q)*H[0]*.95,math.sin(q)*H[1]*.95,.40*HRX[2]-.12*math.sin(q)*H[1]*-1+.0) for q in np.linspace(0,6.283,30)],[.017,.017],plain('#c79a4a',.4),a.h,0,0,na=10,n=90)
     if spear: cyl((-.27,-.12,.03),(-.27,-.12,1.75),.016,plain('#6b4527',.7),par=a.g);cyl((-.27,-.12,1.75),(-.27,-.12,1.98),.045,_steel,.003,par=a.g)
@@ -184,7 +184,7 @@ def temple(loc,s=1.):
         z+=h
     ad(boxm((0,-2.48,1.75),(1.75,.12,2.2),wh,.04));ad(boxm((0,-2.53,1.66),(1.35,.12,1.95),plain('#7a4f2c',.7,10,.6),.03))
     for x in(-.32,.32): ad(boxm((x,-2.61,1.66),(.05,.04,1.7),gd,.01))
-    for x in(-1.7,1.7): cyl((x,-3.2,.7),(x,-3.2,2.6),.05,gd,par=g);ball((x,-3.2,2.75),.20,glow((1,.72,.35),2.2),(1,1,1.2),g)
+    for x in(-1.7,1.7): cyl((x,-3.2,.7),(x,-3.2,1.9),.05,gd,par=g);cyl((x,-3.2,1.88),(x,-3.2,2.02),.20,gd,.03,par=g);ball((x,-3.2,2.14),.085,glow((1,.42,.10),2.6),(1,1,1.7),g)
     g.scale=(s,)*3;return g
 class Ranks:
     # far rows of soldiers: copies that bob in step
@@ -224,6 +224,51 @@ def cpath(R0,a0,w,c=(0,6)): return Path(lambda t:(c[0]+R0*math.cos(a0+w*t),c[1]+
 def lpath(p,v,T=None): return Path(lambda t:(p[0]+v[0]*t,p[1]+v[1]*t),(T or DUR)+1)
 def go(a,P,t,z=0,**k): (x,y),h,w=P(t);a.at(t,(x,y,z),h,walk=w,**k)
 kid=lambda *a,**k:Act(GIRL,*a,**k)
+# ---------- the grandfather holds his staff in a closed hand; birds carry stones in the beak and claws
+SPOSE=np.array([.275,-.02,.79, .262,-.225,.80, 0,-1,0, -1,0,0],float)
+class Grand(Act):
+    def __init__(s,o,*a,top=.30,tip=None,**k):
+        super().__init__(o,*a,**k);sk=s.D['mitt'][0].data.materials[0];s.D['mitt'][0].hide_render=True;wd=plain('#6b4527',.7);s.f=empty((-.262,-.330,.80),s.g)
+        def fist(P):
+            h=smin(ell(P,(-.040,.022,0),(.034,.052,.056)),cap(P,(-.030,.045,0),(.0,.150,0),.040,.044),.03)
+            for i,z in enumerate((.036,.012,-.012,-.035)):
+                r=.0165-.001*(i==3);a=[(-.046,-.012,z),(-.026,-.041,z),(.010,-.043,z),(.035,-.020,z-.002)]
+                for p,q in zip(a[:-1],a[1:]): h=smin(h,cap(P,p,q,r,r),.008)
+            a=[(-.020,.050,.036),(.016,.040,.050),(.040,.012,.046)]
+            for p,q in zip(a[:-1],a[1:]): h=smin(h,cap(P,p,q,.018,.016),.010)
+            return h
+        v,f=iso(fist,(-.10,-.08,-.09),(.08,.21,.09),90);poly('fist',v,f,sk,par=s.f);s.k=empty((0,0,0),s.f);s.top=top or 9
+        if top: cyl((0,0,-.80),(0,0,top),.0195 if tip is None else .017,wd,.004,par=s.k)
+        if top and tip is None: ball((0,0,top+.015),.034,wd,(1,1,.9),s.k)
+        if top and tip: cyl((0,0,top),(0,0,top+.23),.045,tip,.003,par=s.k)
+    def at(s,t,*a,**k):
+        w=k.get('walk');super().at(t,*a,**k);arm(s.D,0,SPOSE[:3],SPOSE[3:6],SPOSE[6:9],SPOSE[9:12]);s.cache[0]=None
+        s.k.rotation_euler=((.10 if s.top<.5 else .035)*math.sin(w[0]*6.2832) if w else 0,0,0)
+def stones(B,r=.036):
+    # three baked-clay stones: one in the beak, one in each claw; copies of this bird carry them too
+    st=smat('#a9502c',.85,9,.8,.02,.3);R_=[]
+    for q in((0,-.43,.035),(-.055,-.03,-.185),(.055,-.03,-.185)): R_.append(pebble(r,q,st,B.g))
+    for q in(-1,1): B.p.append(cyl((q*.045,.0,-.09),(q*.055,-.03,-.16),.009,plain('#e39a3c',.45),par=B.g))
+    B.p+=R_;return R_
+def pebble(r,loc,st,par=None):
+    if 'PBM' not in globals(): v,f=iso(lambda P:np.linalg.norm(P*[1,1.1,1.2],axis=-1)-.8+.25*noise3(P,1.1,41,2),(-1.2,)*3,(1.2,)*3,24);o=poly('peb',v,f,st);globals()['PBM']=o;o.location=(0,0,-90)
+    o=PBM.copy();BC.objects.link(o);o.parent=par;o.scale=(r,)*3;o.location=loc;return o
+class Rain:
+    # stones falling on the army: (x,y,hit height,time of the hit); a puff of dust where each one lands, a small hop, then it lies still
+    def __init__(s,H,r=.07,z0=6.,np_=24,vx=.5,puff=.5):
+        st=smat('#a9502c',.85,9,.8,.02,.3);s.H=H;s.z0=z0;s.vx=vx;s.r=r;s.pf=puff;rn=random.Random(12);s.o=[pebble(r*rn.uniform(.8,1.25),(0,0,-90),st) for _ in H];s.n=[(rn.uniform(-.7,.7),rn.uniform(-.8,.1),rn.uniform(0,6)) for _ in H];s.D=Dust(np_,'#f3e0c4')
+    def at(s,t):
+        T=.95;act=[]
+        for o,(x,y,h,ti),(a,b,c) in zip(s.o,s.H,s.n):
+            d=t-ti;o.rotation_euler=(c+3*min(d,.4),c*2,0)
+            if d<-T: o.location=(0,0,-90)
+            elif d<0: k=1+d/T;o.location=(x-s.vx*d*-1*1.,y-.7*d,s.z0+(h-s.z0)*(.35*k+.65*k*k))
+            else:
+                e=min(d,.42+.25*(h>.5));vz=1.5;z=h+vz*e-5.2*e*e;o.location=(x+a*e,y+b*e,max(s.r*.6,z) if d<.42+.25*(h>.5) else s.r*.6);act.append((d,x,y,h))
+        act=[q for q in act if q[0]<1.1 and q[3]<.5];act.sort()
+        for i in range(len(s.D.o)):
+            if i<len(act): d,x,y,h=act[i];s.D.put(i,(x,y-.05,.10+.28*d),s.pf*(.35+.9*d),.85*math.sin(min(1,(d+.12)/1.18)*3.1416))
+            else: s.D.put(i,(0,0,-90),.1,0)
 ELS=[]
 def elog(el,t,walk):
     if LOGGING[0]: ELS.append((t,walk,tuple(el.g.location)))
@@ -256,18 +301,18 @@ elif SH==105:
 elif SH in(106,121):
     sky=SH==121;sandy(11,sun=(-9,3,3.2),e=4.0,elev=5,sc=(1,.58,.32),amb=.32,mx=30);B=base_soldiers(3)
     if not sky:
-        Lt('AREA',(4,-6,5),(0,2,1),300,(1,.80,.66),4);F=[soldier(i,(x,1.4,0),0) for i,x in enumerate((-2.0,-.7,.6,1.9))];R_=Ranks(B,np.arange(-9,9.1,1.25),np.arange(3.0,15,1.3));BN=[Banner((x,y,0),c,3.6,1.2,ph=x) for x,y,c in((-3.2,2.2,'#8c2f28'),(3.0,2.2,'#8c2f28'),(-6.5,6,'#c98a2e'),(6.4,6.5,'#c98a2e'),(0,9,'#8c2f28'))];K=Act(KING)
+        Lt('AREA',(4,-6,5),(0,2,1),300,(1,.80,.66),4);F=[soldier(i,(x,1.4,0),0,hold=1) for i,x in enumerate((-2.0,-.7,.6,1.9))];R_=Ranks(B,np.arange(-9,9.1,1.25),np.arange(3.0,15,1.3));BN=[Banner((x,y,0),c,3.6,1.2,ph=x) for x,y,c in((-3.2,2.2,'#8c2f28'),(3.0,2.2,'#8c2f28'),(-6.5,6,'#c98a2e'),(6.4,6.5,'#c98a2e'),(0,9,'#8c2f28'))];K=Act(KING)
         for i,(x,y) in enumerate(((-9,11),(9.5,12),(-13,17),(13,18),(0,19))): cyl((x,y,0),(x,y,2.9),2.1,cloth(('#c9a77a','#b98a5c')[i%2],1.4),.05)
         def frame(t):
             e=t/DUR;g=ges(t,.6,3.6);K.at(t,(-.1,-1.5,0),3.1416+.5*S5(t*.3)-.25,R=blend('rest','raise',g,-1),pit=-.05);[a.at(t,pit=-.05) for a in F];R_.at(t,bob=.15,w=2);[b.at(t) for b in BN];camera((-2.9+2.4*e,-6.6-.6*e,2.0+1.6*e),(.1,3.5,1.6),32,9,(0,1,1.2))
     else:
-        R_=Ranks(B,np.arange(-7,7.1,1.1),np.arange(-2,16,1.2),0);el=Elephant();BN=[Banner((x,y,0),'#8c2f28',3.6,1.2,ph=x) for x,y in((-7.6,-2),(7.6,-2),(-7.6,8),(7.6,8))];B0=Bird(1.);V=[B0]+[Bird(random.uniform(.8,1.2),B0) for _ in range(25)];rn=random.Random(4);Q=[(rn.uniform(-9,9),rn.uniform(-16,-7),rn.uniform(9.6,13.5)) for _ in V]
+        R_=Ranks(B,np.arange(-7,7.1,1.1),np.arange(-2,16,1.2),0);rr=random.Random(3);RN=Rain([(rr.uniform(-7,7),rr.uniform(-6,9),.05 if rr.random()<.6 else 1.75,rr.uniform(.5,DUR+.6)) for _ in range(110)],.17,10.5,36,.3,1.3);el=Elephant();BN=[Banner((x,y,0),'#8c2f28',3.6,1.2,ph=x) for x,y in((-7.6,-2),(7.6,-2),(-7.6,8),(7.6,8))];B0=Bird(1.);stones(B0,.06);V=[B0]+[Bird(random.uniform(.8,1.2),B0) for _ in range(25)];rn=random.Random(4);Q=[(rn.uniform(-9,9),rn.uniform(-16,-7),rn.uniform(9.6,13.5)) for _ in V]
         def frame(t):
-            e=t/DUR;R_.at(t,(0,-.7*t),1,7);el.at(t,(0,-4.6-.7*t,0),0,walk=3.4,curl=.2);[b.at(t) for b in BN]
+            e=t/DUR;RN.at(t);R_.at(t,(0,-.7*t),1,7);el.at(t,(0,-4.6-.7*t,0),0,walk=3.4,curl=.2);[b.at(t) for b in BN]
             for b,l in zip(V,Q): b.at(t,(l[0]+.5*S5(t+l[1]),l[1]+2.3*t-3,l[2]+.4*S5(t*1.3+l[0])),3.1416,pit=.1)
             camera((1.6,-24+1.5*e,14.5+1.5*e),(0,1,3.0+1.8*e),34,16)
 elif SH==107:
-    gr,_=sandy(11,sun=(-7,-4,5),e=3.6);B=base_soldiers(3);el=Elephant();v=.86;F=[soldier(i) for i in range(4)];FP=[lpath((x,y),(0,-v)) for x,y in((-2.4,2.3),(2.5,2.0),(-3.7,3.6),(3.8,3.4))];R_=Ranks(B,np.arange(-6,6.1,1.25),np.arange(5.4,16,1.3));BN=[Banner((x,y,0),'#8c2f28',3.6,1.2,ph=x) for x,y in((-3.0,4.6),(3.0,4.6),(0,8))];rocks(30,(-8,8,-14,8),smat('#a98660',.95),(.05,.28),avoid=lambda x,y,s:abs(x)<4.8);DU=Dust(14)
+    gr,_=sandy(11,sun=(-7,-4,5),e=3.6);B=base_soldiers(3);el=Elephant();v=.86;F=[soldier(i,hold=1+(i>3)) for i in range(6)];FP=[lpath((x,y),(0,-v)) for x,y in((-2.4,2.3),(2.5,2.0),(-3.9,3.4),(4.0,3.2),(-2.72,4.95),(3.28,4.95))];R_=Ranks(B,np.arange(-6,6.1,1.25),np.arange(5.4,16,1.3));BN=[Banner((x,y,0),'#8c2f28',3.6,1.2,ph=x) for x,y in((-3.0,4.6),(3.0,4.6),(0,8))];rocks(30,(-8,8,-14,8),smat('#a98660',.95),(.05,.28),avoid=lambda x,y,s:abs(x)<4.8);DU=Dust(14)
     def frame(t):
         y=3.2-v*t;w=v*6.2832/1.49;el.at(t,(0,y,0),0,walk=w,yaw=.12*S5(t*.8),curl=.22+.18*S5(t*1.1));elog(el,t,w);[go(a,p,t) for a,p in zip(F,FP)];R_.at(t,(0,-v*t),1,8)
         for b,(x,yy) in zip(BN,((-3.0,4.6),(3.0,4.6),(0,8))): b.g.location=(x,yy-v*t,0);b.at(t)
@@ -281,13 +326,13 @@ elif SH==108:
         for i,(x,y,r) in enumerate(pos): C[i].at(t,(x,y,0),r+.12*S5(t*.8+i),yaw=(.5,-.5,.45)[i]*S5(t*1.1+i),pit=.05,smile=-.55,R=('chest','clasp','open')[i],L=('rest','clasp','chest')[i],op=.25*max(0,S5(t*7+i*2))*(int(t/1.3)%3==i),big=1.08)
         go(C[3],R1,t,smile=-.5);go(C[4],R2,t,smile=-.5,yaw=.3);C[5].at(t,(3.0,1.9,0),-.7,yaw=.4*S5(t),smile=-.5,R='chest');camera((-.9+.7*e,-4.4+.5*e,1.45),(0,2,1.05),35,6,(0,1,1))
 elif SH in(109,119,120,113,110,124):
-    G=kid();A_=Act(ATA);stk=cyl((-.27,-.17,.0),(-.27,-.17,1.02),.02,plain('#6b4527',.7),par=A_.g)
+    G=kid();A_=Grand(ATA)
     if SH==109:
         sandy(6);house(-2.6,3.3,3.6,2.9,.25,0);house(2.9,4.4,3.2,2.5,-.3,2);kaaba((8.5,24,0),1.15);town(cx=8,cy=24,r0=9,r1=24,n=30,skip=lambda x,y:y<12);T=tree(smat('#5f8038',.7,4,.2,.02,.3),smat('#6b4a30'),4,3200);T.location=(3.4,1.6,0)
         def frame(t):
             e=t/DUR;k=sm(2.9,3.6,t);G.at(t,(.34,.05,0),-.75,yaw=-.25,pit=-.26,smile=-.45+.9*sm(5,6.2,t),op=voice(SH,t,'A'),R=blend('chest','clasp',k,-1),L='clasp',big=1.08);A_.at(t,(-.42,.12,0),.62,yaw=.30,pit=.20,op=voice(SH,t,'B'),smile=.55,L=blend('rest','chest',ges(t,3.4,7.0),1),lean=.05);camera((.15-.25*e,-4.5+.35*e,1.15),(-.05,.1,.92),42,4,(0,0,.9))
     elif SH in(119,120):
-        sandy(4,amb=.32,sun=(-9,-3,3.6),e=4.0,elev=5,sc=(1,.62,.36));kaaba((2.6,11,0),1.15);town(cx=2.6,cy=11,r0=13,r1=26,n=36,skip=lambda x,y:y<3);C=[Act(o) for o in TOWN[:3]];PP=[cpath(4.2,i*2.1,.18,(2.6,11)) for i in range(3)]
+        sandy(4,amb=.32,sun=(-9,-3,3.6),e=4.0,elev=5,sc=(1,.62,.36));kaaba((2.6,11,0),1.15);town(cx=2.6,cy=11,r0=13,r1=26,n=36,skip=lambda x,y:y<3);C=[Act(o) for o in (TOWN[:3] if SH==119 else TOWN[1:2])];PP=[cpath(4.2,i*2.1 if SH==119 else 4.4,.18,(2.6,11)) for i in range(3)]
         def frame(t):
             e=t/DUR;[go(a,p,t) for a,p in zip(C,PP)]
             if SH==119:
@@ -296,14 +341,14 @@ elif SH in(109,119,120,113,110,124):
     elif SH in(110,113):
         fg=lambda x,y:-15*np.clip((np.asarray(y,float)-2.4)/7,0,1)**1.4+.10*noise2(np.asarray(x,float),np.asarray(y,float),1.5,4)+.35*np.clip(np.abs(np.asarray(x,float))-4,0,5);rk=smat('#a8805d',.95,1.4,.7,.10,.25);field(fg,-14,14,-9,11,240,190,rk);sandy(6,H=lambda x,y:0*np.asarray(x,float)-15,hy=0);bpy.data.objects['far'].location=(0,0,-15);h_=hills(smat('#a47c5e',.95,.4,.6,.4,.25),7,70,150,120,26);h_.location=(0,0,-15);rocks(34,(-6,6,-5,2.6),rk,(.06,.4),fg,avoid=lambda x,y,s:abs(x)<3.1 and y>-4)
         if SH==110:
-            kaaba((-8,34,-15),1.3);town(cx=-8,cy=34,r0=10,r1=26,n=60,z=-15);C=[Act(o) for o in TOWN[:4]];PW=Path(lambda t:(2.7-1.1*min(t,2.6)*.75,-5.2+1.7*min(t,3.2)),DUR+1);pos=((-1.75,.9,3.0),(-.65,1.3,3.14),(1.55,1.2,3.3))
+            kaaba((-8,34,-15),1.3);town(cx=-8,cy=34,r0=10,r1=26,n=60,z=-15);C=[Act(o) for o in TOWN[:4]];PW=Path(lambda t:(4.0-.42*min(t,3.2),-5.0+1.75*min(t,3.2)),DUR+1);pos=((-1.75,.9,3.0),(-.65,1.3,3.14),(1.55,1.2,3.3))
             def frame(t):
                 e=t/DUR
                 for i,(x,y,r) in enumerate(pos): k=sm(.3+.25*i,1.3+.25*i,t);C[i].at(t,(x,y,float(fg(x,y))),r,R=blend('rest','dua',k,-1),L=blend('rest','dua',k,1),pit=-.12*k)
-                k=sm(.9,1.9,t);G.at(t,(.35,1.0,float(fg(.35,1.0))),3.2,R=blend('rest','dua',k,-1),L=blend('rest','dua',k,1),pit=-.16*k);A_.at(t,(1.0-.12,.75,float(fg(.9,.75))),3.1,R=blend('rest','dua',k,-1),L=blend('rest','dua',k,1),pit=-.12*k);stk.hide_render=True
+                k=sm(.9,1.9,t);G.at(t,(.35,1.0,float(fg(.35,1.0))),3.2,R=blend('rest','dua',k,-1),L=blend('rest','dua',k,1),pit=-.16*k);A_.at(t,(1.0-.12,.75,float(fg(.9,.75))),3.1,R=blend('rest','dua',k,-1),L=blend('rest','dua',k,1),pit=-.12*k)
                 (x,y),h,w=PW(t);C[3].at(t,(x-.2,y,float(fg(x-.2,y))),h,walk=w);camera((-2.4+1.6*e,-5.2+.5*e,3.1+.3*e),(.1,9,-2.0),30,9,(0,1,1))
         else:
-            B0=Bird(1.);V=[B0]+[Bird(random.uniform(.85,1.2),B0) for _ in range(15)];rn=random.Random(3);Q=[(rn.uniform(-5,6),rn.uniform(5,16),rn.uniform(4.2,8.5)) for _ in V]
+            B0=Bird(1.);stones(B0,.05);V=[B0]+[Bird(random.uniform(.85,1.2),B0) for _ in range(15)];rn=random.Random(3);Q=[(rn.uniform(-5,6),rn.uniform(5,16),rn.uniform(4.2,8.5)) for _ in V]
             def frame(t):
                 e=t/DUR;g=ges(t,.35,3.2);G.at(t,(.25,.0,float(fg(.25,0))+.04*abs(S5(t*7))),2.25+.0*t,yaw=.35,pit=-.30,op=voice(SH,t,'A'),R=blend('rest','raise',g,-1),big=1.15);A_.at(t,(-.62,.25,float(fg(-.62,.25))),2.5-.0*t,yaw=-.2,pit=-.28,big=1.08,L=blend('rest','eye',sm(.8,1.6,t),1))
                 for b,l in zip(V,Q): b.at(t,(l[0]-3.2+2.1*t,l[1],l[2]+.3*S5(t*1.4+l[0])),1.5708,pit=.05)
@@ -315,7 +360,7 @@ elif SH in(109,119,120,113,110,124):
             G.at(t,(-.42,-.35,0),.05,yaw=.1*S5(t*.7),happy=.75*W,R=pose('rest',-1)*(1-W)+wv(-1)*W,smile=.7);A_.at(t,(-1.25,-.05,0),.25,yaw=.1,L=pose('rest',1)*(1-W)+wv(1)*W,smile=.7,happy=.5*W);k=sm(1.0,3.0,t);x,y,z=-3+3.35*k,-1.4+1.0*k,2.7-1.12*k+.0;B0.at(t,(-.42+3*(1-k)*-1,-.33-.4*(1-k),1.27+1.4*(1-k)),.1-1.3*(1-k),fl=1-sm(2.7,3.1,t),fold=sm(2.8,3.2,t),pit=-.05*k)
             camera((-.15+.2*e,-5.7+.5*e,1.45),(.15,1,1.38),36,7,(-.3,-.2,1.1))
 elif SH in(111,112):
-    sandy(11,sun=(-7,-5,5),e=3.6);B=base_soldiers(2);el=Elephant();S1=soldier(0,spear=False);S2=soldier(1);R_=Ranks(B,np.arange(-6.5,7.1,1.25),np.arange(6.5,14,1.3));BN=[Banner((x,5.6,0),'#8c2f28',3.6,1.2,ph=x) for x in(-3.4,3.6)];DU=Dust(8);rocks(24,(-8,8,-4,6),smat('#a98660',.95),(.05,.28),avoid=lambda x,y,s:abs(x)<4)
+    sandy(11,sun=(-7,-5,5),e=3.6);B=base_soldiers(2);el=Elephant();S1=soldier(0,spear=False);S2=soldier(1,hold=1);R_=Ranks(B,np.arange(-6.5,7.1,1.25),np.arange(6.5,14,1.3));BN=[Banner((x,5.6,0),'#8c2f28',3.6,1.2,ph=x) for x in(-3.4,3.6)];DU=Dust(8);rocks(24,(-8,8,-4,6),smat('#a98660',.95),(.05,.28),avoid=lambda x,y,s:abs(x)<4)
     if SH==111:
         def frame(t):
             e=t/DUR;v=.80;tw=min(t,2.2);y=2.2-v*(tw-.0)+0;K_=sm(2.35,3.7,t);w=v*4.2 if t<2.2 else 0;tr=.10*sm(6.1,6.5,t)*(1-sm(6.6,7.0,t))+.10*sm(7.4,7.7,t)*(1-sm(7.8,8.2,t));el.at(t,(0,y,0),-.35,kneel=max(0,K_-tr*1.6),walk=w,curl=.16+.56*K_+.10*S5(t*1.2),yaw=.10*S5(t*.7),pit=.05*K_);elog(el,t,w)
@@ -338,7 +383,7 @@ elif SH==130:
         for b,l in zip(V,Q): b.at(t,l,-.4,pit=.06)
         B0.at(t,(.62,-.6,2.45),-.25,pit=-.1);camera((-.55,-7.5,1.5),(-.55,1,1.62),36,8,(.8,0,1.2))
 elif SH==114:
-    sandy(6,sun=(-9,3,3.6),e=4.0,elev=6,sc=(1,.62,.36),amb=.36,mx=34);Lt('AREA',(4,-8,6),(0,10,8),900,(1,.82,.70),7);B0=Bird(1.);rn=random.Random(6);V=[];Q=[]
+    sandy(6,sun=(-9,3,3.6),e=4.0,elev=6,sc=(1,.62,.36),amb=.36,mx=34);Lt('AREA',(4,-8,6),(0,10,8),900,(1,.82,.70),7);B0=Bird(1.);stones(B0,.055);rn=random.Random(6);V=[];Q=[]
     for g_ in range(7):
         cx,cy,cz=rn.uniform(-15,13),rn.uniform(9,34),rn.uniform(6.2,14)
         for j in range(16): V.append(B0 if not V else Bird(rn.uniform(.95,1.35),B0));Q.append((cx+rn.gauss(0,1.9),cy+rn.gauss(0,1.8),cz+rn.gauss(0,.8),g_*.4))
@@ -347,20 +392,25 @@ elif SH==114:
         for b,(x,y,z,d) in zip(V,Q): b.at(t,(x*(1-.12*e)+.4*S5(t*.9+y),y+8-3.6*t,z+.35*S5(t*1.2+x)-.25*t),.0+.12*S5(t*.5+d),pit=.06,roll=.12*S5(t*.8+x))
         camera((.6-.8*e,-8,1.8),(0,12,7.4+.4*e),30,14,(0,14,8))
 elif SH==115:
-    sandy(11,sun=(-6,-6,6),e=3.6,amb=.40);B=base_soldiers(2);R_=Ranks(B,np.arange(-11,11.1,1.4),np.arange(16,40,1.6));BN=[Banner((x,y,0),'#8c2f28',3.6,1.2,ph=x) for x,y in((-6,16),(6,17),(0,24))];H_=Bird(1.);st=smat('#b5653a',.85,9,.8,.02,.3);P_=[]
-    for q in((0,-.43,.035),(-.045,-.02,-.17),(.045,-.02,-.17)): v,f=iso(lambda P:np.linalg.norm(P*[1,1.1,1.2],axis=-1)-.8+.25*noise3(P,1.1,41,2),(-1.2,)*3,(1.2,)*3,24);o=poly('peb',v,f,st);o.scale=(.036,)*3;P_.append((o,q))
-    for q in(-1,1): cyl((q*.045,.0,-.09),(q*.045,-.02,-.15),.009,plain('#e39a3c',.45),par=H_.g)
-    rn=random.Random(8);V=[Bird(rn.uniform(.9,1.1),H_) for _ in range(26)];Q=[(rn.uniform(-7,7),rn.uniform(2.6,15),rn.uniform(5.2,9.8),rn.uniform(1.6,3.6)) for _ in V];PB=[]
-    for i in range(26): o=P_[0][0].copy();BC.objects.link(o);o.scale=(.055,)*3;PB.append(o)
+    sandy(11,sun=(-6,-6,6),e=3.6,amb=.40);B=base_soldiers(3);R_=Ranks(B,np.arange(-9,9.1,1.3),np.arange(3.4,19,1.4));BN=[Banner((x,y,0),'#8c2f28',3.6,1.2,ph=x) for x,y in((-4.6,2.7),(4.9,2.9),(0,9))];H_=Bird(1.);P_=stones(H_,.055);rn=random.Random(8);CUT_=2.0
+    FS=[(-2.55,.35),(-1.25,1.25),(.05,.15),(1.45,1.1),(2.75,.30)];F=[soldier(i,spear=False) for i in range(5)];V=[Bird(rn.uniform(.95,1.25),H_) for _ in range(26)];VP=[(rn.uniform(-6,6),rn.uniform(.5,13),rn.uniform(4.3,6.6)) for _ in V];VA=[(rn.uniform(-6,6),rn.uniform(2.6,13),rn.uniform(5.0,8.6)) for _ in V]
+    hit=[(x+rn.uniform(-.08,.08),y-.05,1.93,CUT_+.55+.5*i*1.0+rn.uniform(0,.2)) for i,(x,y) in enumerate(FS)]
+    RN=Rain(hit+[(rn.uniform(-4.2,4.4),rn.uniform(-1.9,3.0),.05,rn.uniform(CUT_-.3,DUR+.4)) for _ in range(75)]+[(rn.uniform(-7,7),rn.uniform(3.2,12),1.75,rn.uniform(CUT_-.2,DUR+.5)) for _ in range(70)],.115,5.4,30,.5,.95)
     def frame(t):
-        e=t/DUR;x,y,z=.10*S5(t*1.1),0+0*t,6.15+.10*S5(t*1.7);rz=-.62+.10*S5(t*.8);H_.at(t,(x,y,z),rz,pit=.05,sp=9.5);bpy.context.view_layer.update();M=H_.g.matrix_world
-        for i,(o,q) in enumerate(P_):
-            tr=2.75+.12*i
-            if t<tr: o.location=M@Vector(q)
-            else: d=t-tr;o.location=M@Vector(q)+Vector((-.25*d,-.5*d*0+1.2*d,-1.1*d-3.2*d*d))
-        for b,l,o in zip(V,Q,PB):
-            p=(l[0]+.2*S5(t+l[1]),l[1]+.35*t,l[2]+.25*S5(t*1.5+l[0]));b.at(t,p,3.1416 if l[1]>4 else 2.6,pit=.05);d=t-l[3];o.location=(p[0],p[1],p[2]-.18) if d<0 else (p[0],p[1]+.8*d,p[2]-.18-1.0*d-3.0*d*d)
-        R_.at(t,bob=.6);[b.at(t) for b in BN];camera((-.75+.15*e,-2.15,6.45),(.05,.6,5.95-.22*sm(2.6,4.2,t)),38,5 if t<9 else 9,(0,0,6.1))
+        e=t/DUR
+        if t<CUT_:
+            q=t/CUT_;H_.at(t,(.10*S5(t*1.1),0,6.15+.10*S5(t*1.7)),-.62+.10*S5(t*.8),pit=.05,sp=9.5);bpy.context.view_layer.update();M=H_.g.matrix_world.copy()
+            for i,(o,b) in enumerate(zip(P_,((0,-.43,.035),(-.055,-.03,-.185),(.055,-.03,-.185)))):
+                d=t-(1.05+.13*i);o.location=b if d<0 else M.inverted()@(M@Vector(b)+Vector((-.25*d,.5*d,-1.0*d-3.2*d*d)))
+            for b,l in zip(V,VA): b.at(t,(l[0]+.2*S5(t+l[1]),l[1]+.35*t,l[2]+.25*S5(t*1.5+l[0])),3.1416 if l[1]>4 else 2.6,pit=.05)
+            for i,a in enumerate(F): a.at(t,(FS[i][0],FS[i][1],0),0)
+            R_.at(t,bob=.6);RN.at(-9);[b.at(t) for b in BN];camera((-.75+.10*q,-2.15,6.45),(.05,.6,5.95-.16*sm(1.0,2.0,t)),38,5,(0,0,6.1))
+        else:
+            q=(t-CUT_)/(DUR-CUT_);H_.at(t,(0,0,-90))
+            for b,l in zip(V,VP): b.at(t,(l[0]+.3*S5(t*.9+l[1]),l[1]+2.4-1.1*(t-CUT_),l[2]+.22*S5(t*1.5+l[0])),.0+.15*S5(l[0]),pit=.06)
+            for i,a in enumerate(F):
+                k=sm(CUT_+.15+.16*i,CUT_+.75+.16*i,t);up=lambda s_:pose('rest',s_)*(1-k)+(pose('raise',s_)+np.array([0,0,.02,-.10,0,.10]+[0]*6))*k;a.at(t,(FS[i][0]+.05*S5(t*5+i)*k,FS[i][1],0),(-.25,.2,0,-.2,.3)[i]+.25*S5(t*2+i)*k,R=up(-1),L=up(1),pit=-.20*k*(1-sm(CUT_+1.1,CUT_+1.7,t))+.16*sm(CUT_+1.2,CUT_+1.9,t),lean=.12*sm(CUT_+1.0,CUT_+1.8,t),smile=-.5,big=1.1,yaw=.3*S5(t*1.6+i)*k)
+            R_.at(t,bob=1.4,w=11);RN.at(t);[b.at(t,1.2) for b in BN];camera((-.7+.5*q,-6.9+.35*q,1.75),(.1,2.2,2.45-.15*q),31,8,(0,.6,1.4))
 elif SH in(116,122):
     calm=SH==122;sandy(11,sun=(-8,-2,4.2),e=3.6,elev=5,sc=(1,.64,.38),amb=.34);rk=smat('#a98660',.95);rocks(30,(-8,8,-3,9),rk,(.05,.25),avoid=lambda x,y,s:abs(x)<2 and y<1);st=smat('#b5653a',.85,9,.8,.02,.3);rn=random.Random(5);rocks(60,(-4.5,4.5,-2.6,6),st,(.03,.065),seed=9)
     BN=[Banner((0,0,0),c,3.2,1.2,ph=i) for i,c in enumerate(('#8c2f28','#c98a2e','#8c2f28'))];lay=((-1.9,.9,.5,1.47),(2.0,1.7,2.3,1.47),(.6,4.6,1.3,1.47));soldier(9,(0,0,-60)).at(0,(0,0,-60))
@@ -369,6 +419,7 @@ elif SH in(116,122):
     hel(-.75,-.35,.6,.35);hel(1.35,.25,2.,1.9);hel(-2.6,2.6,1.,1.2)
     for x,y,a in((.3,.35,.4),(-1.2,1.6,1.1),(2.5,.6,-.5),(1.2,2.9,.2)): dx,dy=math.cos(a)*.95,math.sin(a)*.95;cyl((x-dx,y-dy,.05),(x+dx,y+dy,.06),.017,plain('#6b4527',.7));cyl((x+dx,y+dy,.06),(x+dx*1.24,y+dy*1.24,.06),.045,_steel,.003)
     DU=Dust(34,'#dcb78c');Q=[(rn.uniform(-5,5),rn.uniform(-.5,9),rn.uniform(0,1),rn.uniform(1.4,3.0)) for _ in range(34)]
+    if not calm: rr=random.Random(4);RN=Rain([(rr.uniform(-3.6,3.8),rr.uniform(-1.2,6),.05,rr.uniform(-.5,DUR-.8)) for _ in range(70)],.10,6.5,18,.4,.6);B0=Bird(1.);stones(B0,.05);V=[B0]+[Bird(rr.uniform(.85,1.15),B0) for _ in range(12)];VQ=[(rr.uniform(-6,6),rr.uniform(3,12),rr.uniform(4.6,6.6)) for _ in V]
     if not calm: F=[soldier(i,spear=False) for i in range(5)];FP=[lpath((x,y),(vx,1.45)) for x,y,vx in((-1.5,.6,-.35),(.3,1.8,.1),(1.9,.4,.4),(-3.0,2.6,-.5),(3.2,2.8,.5))];el=Elephant();EP=(2.9,5.4)
     def frame(t):
         e=t/DUR
@@ -376,6 +427,8 @@ elif SH in(116,122):
             k=1. if calm else sm(.2+.35*i,1.3+.35*i,t);b.g.location=(x,y,.06*k);b.g.rotation_euler=(tl*k*1.05,0,rz);b.at(t*(.25 if calm else 1),.25+.75*(1-k))
         if not calm:
             for a,p in zip(F,FP): go(a,p,t,lean=.14,smile=-.5)
+            RN.at(t)
+            for b,l in zip(V,VQ): b.at(t,(l[0]+.4*S5(t+l[1]),l[1]+.5*t,l[2]+.25*S5(t*1.4+l[0])),2.9,pit=.05)
             w=5.;el.at(t,(EP[0]+.35*t,EP[1]+.95*t,0),2.85,walk=w,curl=.6);elog(el,t,w)
         for i,(x,y,p,r_) in enumerate(Q): q=(t*(.10 if calm else .24)+p)%1;DU.put(i,(x+(.8 if calm else 1.4)*q,y+(0 if calm else 1.5*q),.35+(.4 if calm else 1.7)*q),r_*(.7+.7*q)*(1.1 if calm else 1),(.10 if calm else .33)*math.sin(q*3.1416))
         camera((-.6+.5*e,-4.4+.8*e,.85+.2*e) if calm else (-.3+.4*e,-6.0+.4*e,1.6),(0,1.6,.45) if calm else (.1,4,1.35),34,6,(-.5,0,.3) if calm else (0,2,1))
@@ -403,7 +456,7 @@ elif SH==123:
 r=S.render;r.engine='CYCLES';cy=S.cycles;cy.device='CPU';cy.samples=int(os.environ.get('SPP',4));cy.use_adaptive_sampling=True;cy.adaptive_threshold=.05;cy.max_bounces=4;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.denoising_prefilter='FAST';cy.seed=3
 r.resolution_x=int(os.environ.get('W',960));r.resolution_y=r.resolution_x*9//16;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.view_settings.exposure=.08;r.image_settings.file_format='PNG';r.use_persistent_data=True;r.threads_mode='FIXED';r.threads=int(os.environ.get('TH',2))
 FPS=float(os.environ.get('FPS',12));D_='e%02d'%SH
-finish(SH);cy.use_light_tree=False;cy.max_bounces=3;cy.diffuse_bounces=2;cy.glossy_bounces=1;cy.transmission_bounces=1;cy.transparent_max_bounces=(24 if SH in(107,111,112,116,117,122) else 4)
+finish(SH);cy.use_light_tree=False;cy.max_bounces=3;cy.diffuse_bounces=2;cy.glossy_bounces=1;cy.transmission_bounces=1;cy.transparent_max_bounces=(24 if SH in(107,111,112,115,116,117,121,122) else 4)
 if A[1]=='steps':
     import pickle;LOGGING[0]=True;C_=[];ids={}
     for q in range(int(DUR*50)):

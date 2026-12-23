@@ -104,7 +104,7 @@ for e in PL:
         T_=np.arange(.1,N/sr-.2,.62) if n==115 else [.1,.35,.6,.85,3.8,4.1,4.4]
         for t in T_: put(flap(),t,.055,.1)
     if n in(115,116):
-        for t in R.uniform(3.2 if n==115 else .1,N/sr-.3,16 if n==115 else 12): put(tick(),t,.05*R.uniform(.4,1),R.uniform(-.6,.6))
+        for t in R.uniform(1.95 if n==115 else .1,N/sr-.3,34 if n==115 else 16): g_=R.uniform(.4,1);p_=R.uniform(-.6,.6);put(tick(),t,.085*g_,p_);put(lp(thud(),260),t,.09*g_,p_)
     if n==117: x=bp(R.normal(size=N),2200,8000)*(.6+.4*np.sin(np.arange(N)/sr*3.1));x=x/np.abs(x).max()*np.minimum(1,np.minimum(np.arange(N),N-np.arange(N))/(.5*sr));put(x,0,.030)
     if n in(102,105,108):
         for t in np.arange(1.,N/sr-1,3.): put(chirp(),t+R.uniform(0,1.),.010,R.uniform(-.6,.6))
