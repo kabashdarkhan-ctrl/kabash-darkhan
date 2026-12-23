@@ -1,0 +1,2 @@
+const {chromium}=require('playwright'),fs=require('fs');const [,,k,n]=process.argv;(async()=>{for(const d of['ta','tb'])fs.mkdirSync(d,{recursive:true});const b=await chromium.launch(),p=await b.newPage({viewport:{width:1920,height:1080}});await p.goto('file://'+__dirname+'/title.html');await p.evaluate(()=>document.fonts.ready);
+for(const [f,N,d]of[['A',186,'ta'],['B',152,'tb']])for(let i=+k;i<N;i+=+n){await p.evaluate(`${f}(${i/24})`);await p.screenshot({path:`${d}/${String(i).padStart(4,'0')}.png`,omitBackground:true})}await b.close()})()

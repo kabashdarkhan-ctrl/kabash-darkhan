@@ -31,3 +31,8 @@ Style `N` (`doll.py`): faceless figures with glowing eyes; run `bloom.sh` on the
 1-серия: `STEP=sandal WAV=ep_audio.wav python foley.py`, сосын `OUT=1-seriya.mp4 bash join.sh $(seq 1 27)`. 17-көрініске (жыл мезгілдері) камераның баяу жақындауы бөлек қосылған: `scale=7680:-1,zoompan=z='1+0.09*on/214':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)*0.62':d=1:s=1920x1080:fps=24`.
 
 Диктор: 1-серия – ElevenLabs «Adi» (`wbGUrCE6cHpRbU9idaMy`, eleven_v4). `nar_split.py` оқылған мәтінді көріністерге бөледі, сосын `CUT=cut_adi.json NAR=nar/full STEP=sandal python foley.py` және `CUT=cut_adi.json OUT=1-seriya-adi.mp4 bash join.sh $(seq 1 27)`.
+
+## Кіріспе, қорытынды, мұқаба
+- `intro.py 2 part 0 1` (FPS=24): кітап ашылатын кіріспе; `ending.py 24 part 0 1` (FPS=12): қорытынды сұрақ және қоштасу; `cover.py 24 still 1`: мұқаба.
+- `title.html` + `title.js`, `title2.js`: жазулар (Yeseva One, Nunito, екеуі де OFL).
+- `playlist.json`: көріністер реті, `foley2.py`: дыбыс, `enc2.sh`: көріністі кодтау, `fin.sh`: жинау және тексеру.
