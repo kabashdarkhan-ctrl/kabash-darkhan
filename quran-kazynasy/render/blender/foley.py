@@ -2,7 +2,7 @@
 import json,pickle,os,numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.io import wavfile as wf
-sr=44100;R=np.random.default_rng(7);CUT={int(k):v for k,v in json.load(open('cut.json')).items()}
+sr=44100;R=np.random.default_rng(7);CUT={int(k):v for k,v in json.load(open(os.environ.get('CUT','cut.json'))).items()}
 def rd(f):
     s,v=wf.read(f);v=v.astype(float);v=v if v.ndim==1 else v[:,0];return np.interp(np.arange(0,len(v),s/sr),np.arange(len(v)),v)
 def norm(v): a=np.abs(v);r=np.sqrt(np.mean(v[a>a.max()*.05]**2));return v/r*.13
@@ -48,6 +48,8 @@ def squeeze(v,mx=.38):
     if keep.all(): return v
     ed=np.flatnonzero(np.diff(keep.astype(int))<0);out=v[keep].copy();return out
 src=open('nur_audio.py').read();exec(src[src.index('MIX={'):src.rindex('birds={')])
+_m=os.environ.get('NAR','')+'/mix.json'
+if os.path.exists(_m): MIX={int(k):v for k,v in json.load(open(_m)).items()}
 CH={k:norm(rd(f'v{k}.wav')) for k in 'ABC'};SURF={3:'stone',4:'stone',5:'stone',6:'stone',7:'stone',8:'rug',9:'sand',10:'sand',11:'cave',21:'stone',22:'stone'};CAVE={11,12,13,14,15,16,18,19,20};VS={11:3.35,18:.95}
 def pre():
     BED={}
@@ -105,4 +107,5 @@ for s in json.load(open('nur_shots.json')):
     tot.append(X);info.append((n,round(b-a,1),'voice',round(act[0]-a,2),round(b-act[-1],2),'steps',ns,'cloth',nr))
 X=np.concatenate(tot);X=np.tanh(X*1.1)/1.1;X*=.85/np.abs(X).max();wf.write(os.environ.get('WAV','ep_audio.wav'),sr,(X*32767).astype('i2'))
 for q in info: print(*q)
+json.dump({q[0]:[q[3],q[4]] for q in info},open('gaps.json','w'))
 print('total',len(X)/sr)
