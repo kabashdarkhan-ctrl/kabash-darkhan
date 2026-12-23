@@ -89,11 +89,11 @@ for e in PL:
     if os.path.exists(f_):
         L=json.load(open(f_));pv=0.;ph=0.
         for q0,q1 in zip(L,L[1:]):
-            ph+=q1[1]*(q1[0]-q0[0]);k=np.floor(ph/1.5708)
+            ph=q1[1] if q1[1] is not None else pv;k=np.floor(ph/1.5708)
             if k!=np.floor(pv/1.5708): put(thud(),q1[0],.17)
             pv=ph
-        if n==111: put(thud(1.5),3.35,.26);put(rustle(.8),3.0,.05)
-        if n==112: put(thud(1.5),4.1,.26);put(rustle(.8),3.7,.05)
+        if n==111: put(thud(1.5),3.9,.26);put(rustle(.8),3.5,.05)
+        if n==112: put(thud(1.5),4.5,.26);put(rustle(.8),4.1,.05)
     if n in(106,107,111,112,116,122):
         for t in np.arange(.2,N/sr-.3,.55): put(flap(),t+R.uniform(0,.2),.020 if n!=122 else .007,R.uniform(-.5,.5))
     if n in(106,107):
