@@ -335,7 +335,14 @@ def bedset(loc,rz=0):
 def bg_town(cx,cy,r0,r1,n,skip): town(cx,cy,r0,r1,n,0,skip)
 def fieldset(sunp=(-7,-4,5),seed=6,**k): return sandy(seed,sun=sunp,**k)
 # ---------- shots
-if SH==301:
+if SH==302:
+    sandy(6,H=lambda x,y:.04*noise2(np.asarray(x,float),np.asarray(y,float),1.7,4),amb=0,hy=0,col='#b08d6e');nightset(1.15,1.5);hills(smat('#6d5a72',.95,.4,.6,.4,.25),6,60,130,110,17);well((2.05,-.2,0),0,True,False);NJ=Nur((2.05,-.2,1.2),1.0,(1,.86,.56),1.25,190);RY=shaft((2.05,-.2,.5),(2.05,-.2,6.5),.55,1.5,.42,(1,.84,.52));RY.color=(1,1,1,1);Lt('AREA',(-1,-7,3.5),(1.,0,.9),190,(.78,.76,1),4.);Lt('AREA',(2.,-6,3.),(2.05,0,.7),45,(1,.80,.62),3.);FB=line(10)
+    PB=[(-3.35,1.35),(-1.95,1.75),(-.85,2.0),(.35,2.2),(1.10,1.5),(-.05,.75),(3.95,2.1),(-2.55,.35),(-1.30,.45),(4.55,1.2)]
+    def frame(t):
+        NJ.at(t)
+        for i,(a,(x,y)) in enumerate(zip(FB,PB)): a.at(t,(x,y,0),math.atan2(2.05-x,1.6+y)*.8,pit=.10,yaw=.1*(-1)**i,smile=-.35,R=('clasp','chest','rest')[i%3],L='clasp' if i%3==0 else 'rest',big=1.05,bl=1.)
+        camera((.4,-7.6,1.9),(.4,0,2.02),35,22,(1.75,0,1))
+elif SH==301:
     sandy(6,sun=(-6,-8,6.5),e=3.6,elev=8,sc=(1,.80,.58));Lt('AREA',(3,-7,4),(0,0,1),200,(1,.86,.70),4.);MO=Mother()
     def frame(t): MO.at(t,(0,0,0),(0,.8,1.5708,2.6)[int(t)%4],smile=.7,R='clasp',L='clasp');camera((0,-4.2,1.3),(0,0,.84),46,11,(0,0,1))
 elif SH==300:
