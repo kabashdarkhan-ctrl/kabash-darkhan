@@ -125,7 +125,8 @@ for e in PL:
         for t in np.arange(.2,N/sr-.2,.21): put(step('rug',.6),t,.035,R.uniform(-.5,.5))
     if n in(214,215,235):
         x=bp(R.normal(size=N),2200,8000)*(.6+.4*np.sin(np.arange(N)/sr*2.4));x=x/np.abs(x).max()*np.minimum(1,np.minimum(np.arange(N),N-np.arange(N))/(.4*sr));put(x,0,.024)
-    if n in(219,239):
+    if n==239: [put(rustle(.45),t,.022,.2) for t in(1.0,2.6,4.1)]
+    if n==219:
         q=np.arange(N)/sr;x=grains(N,2600,1800,8500);x=x/np.sqrt(np.mean(x**2))*np.clip((q-.75)/.4,0,1)*(np.clip((N/sr-q)/.5,0,1) if n==239 else np.minimum(1,(N/sr-q)/.05));
         if n==239: x=grains(N,2600,1800,8500);x=x/np.sqrt(np.mean(x**2))*np.minimum(1,q/.05)*np.clip((N/sr-q)/.6,0,1)
         put(x,0,.016)

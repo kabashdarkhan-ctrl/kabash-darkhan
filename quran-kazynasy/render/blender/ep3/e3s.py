@@ -353,7 +353,7 @@ elif SH==203:
 elif SH==204:
     room(win=(-.75,.75,1.05,2.3));nightset(1.0,.5);moonrise((7,62,14));cu=[Curtain(-1.15,-.05,4.50,.45,2.45,'#a8573f'),Curtain(1.15,.05,4.50,.45,2.45,'#a8573f',1.4)];carpet(0,2.2,3.0,2.0);boxm((.95,2.5,.20),(.75,.55,.40),plain('#6b4527',.75,10,.5),.03);LP=lamp((.95,2.5,.40),52)
     for x,y,c in((-.95,2.3,'#7c2f2c'),(-.35,3.1,'#27506a')): v,f=iso(lambda P:ell(P,(0,0,0),(.36,.34,.13)),(-.5,-.5,-.2),(.5,.5,.2),40);o=poly('cush',v,f,cloth(c,1.5));o.location=(x,y,.14)
-    Lt('AREA',(0,4.3,2.),(0,1,.3),16,(.45,.58,1),1.3);Lt('AREA',(-2,-2,2.4),(0,3,.8),9,(1,.7,.45),1.5);pt=lathe('pt',[(0,.16,1),(.1,.26,1),(.35,.32,1),(.55,.20,1),(.62,.14,1),(.68,.18,1)],plain('#a8552f',.7,14,.35),na=64,nz=50,yr=1,thick=.015);pt.location=(-2.1,4.1,0);NY=Nur((-.95,2.3,.78),.80,(1,.80,.46),1.,26);NJ=Nur((-.30,3.05,.60),.56,(1,.93,.78),1.05,16)
+    Lt('AREA',(0,3.85,2.),(0,.6,.3),16,(.45,.58,1),1.3);Lt('AREA',(-2,-2,2.4),(0,3,.8),9,(1,.7,.45),1.5);pt=lathe('pt',[(0,.16,1),(.1,.26,1),(.35,.32,1),(.55,.20,1),(.62,.14,1),(.68,.18,1)],plain('#a8552f',.7,14,.35),na=64,nz=50,yr=1,thick=.015);pt.location=(-2.1,4.1,0);NY=Nur((-.95,2.3,.78),.80,(1,.80,.46),1.,26);NJ=Nur((-.30,3.05,.60),.56,(1,.93,.78),1.05,16)
     def frame(t): e=t/DUR;NY.at(t);NJ.at(t);LP(t,1-.35*sm(3.2,3.7,t)*(1-sm(3.9,4.8,t)));[c.at(t,.8+.7*sm(2.8,3.8,t)) for c in cu];camera((-.7+.9*e,-1.9+.8*e,1.35),(.15,3.6,1.05),30,5,(.95,2.5,.6))
 elif SH in(205,223):
     H=dunes(8,1.4,7.);rk=smat('#a07a5a',.95);campfire()
@@ -521,11 +521,11 @@ elif SH in(219,239,225):
     if SH!=225:
         hall(4,back=False);wl=smat('#e0bd8e',.92,1.4,.3,.02,.14);boxm((0,7.,2.4),(9,.3,4.8),wl,.01);world(12,230,.45);Lt('SUN',(-5,-6,7.),(0,2,0),3.2,(1,.76,.46),.03);Lt('AREA',(1.6,-2.6,3.0),(0,2,.7),130,(1,.80,.56),2.4);HP=heap(1.9,1.35,900,5);HP.location=(-1.3,4.9,0);[sackfull((x,y,0),s_,r_) for x,y,s_,r_ in((1.6,3.4,1.05,.2),(2.3,3.7,1.,1.),(1.95,4.3,1.1,2.),(3.0,3.2,1.,2.6))]
     if SH==239:
-        so=sackfull((1.95,1.75,0),1.05,0,open_=True);FB=line(10);NJ=Nur((-2.05,2.35,1.25),1.25,(1,.90,.68),1.15,95);PB=[(-.35,3.2),(.45,3.45),(1.25,3.55),(2.0,3.5),(-.95,2.72),(-.30,1.95),(.45,2.45),(1.2,2.6),(.05,1.15),(.95,1.5)]
+        so=sackfull((2.75,.95,0),1.0,0,open_=True);FB=line(10);NJ=Nur((-1.85,1.05,1.10),.82,(1,.90,.68),1.15,95);PB=[(-1.12+.90*i,3.45) for i in range(5)]+[(-.72+.80*i,2.2-.05*i) for i in range(5)];PB[4]=(2.62,3.05);HP.location=(-1.5,5.8,0)
         def frame(t):
             e=t/DUR;NJ.at(t);k=sm(1.6,4.2,t)
-            for i,(a,(x,y)) in enumerate(zip(FB,PB)): rz=-math.atan2(x+2.05,-(2.35-y))if 0 else math.atan2(-2.05-x,-(2.35-y));rz=rz*.72;a.at(t,(x,y,0),rz,pit=.34-.30*k*(.6+.4*((i*7)%5)/4),smile=-.25+.75*k,R='clasp' if i%3 else 'chest',L='clasp' if i%3 else 'rest',big=1.+.06*k)
-            camera((-1.0+.6*e,-3.0+.2*e,1.75),(.15,2.5,1.0),30,7,(.6,2.2,1.))
+            for i,(a,(x,y)) in enumerate(zip(FB,PB)): rz=-math.atan2(x+2.05,-(2.35-y))if 0 else math.atan2(-2.25-x,-(.2-y));rz=rz*.80;a.at(t,(x,y,0),rz,pit=.34-.30*k*(.6+.4*((i*7)%5)/4),smile=-.25+.75*k,R='clasp' if i%3 else 'chest',L='clasp' if i%3 else 'rest',big=1.+.06*k)
+            camera((-1.0+.5*e,-3.0+.2*e,2.05),(.0,2.5,.95),30,8,(.6,2.2,1.))
     elif SH==219:
         so=sackfull((.10,1.25,0),1.05,0,open_=True);A1=Act(ADV[1]);A2=Act(ADV[2]);SC=lathe('scoop',[(0,.05,1),(.03,.15,1),(.12,.19,1),(.24,.20,1)],plain('#7a4f2c',.7,10,.6),na=48,nz=30,yr=1,thick=.014);sg=heap(.175,.05,60,8);sg.parent=SC;sg.location=(0,0,.17);b=grain1();GN=[inst(b,(0,0,-90),0,1.25) for _ in range(380)];rn=np.random.default_rng(5);GR_=rn.uniform(-1,1,(380,4))
         gh=[c for c in so.children_recursive if c.name.startswith('heap')]
@@ -562,12 +562,13 @@ elif SH==242:
         for i,b in enumerate(B): b.at(t,(-3+1.4*i+.8*t,14+(i%3),6.3+.4*S5(i*2.+t)+.3*(i%2)),1.9,pit=.04)
         camera((-6.6+.7*e,-3.6+2.6*e,1.8+.35*e),(.9,7,1.95),32,8,(-1.4,2,1.5))
 elif SH==221:
-    sandy(6,H=lambda x,y:.05*noise2(np.asarray(x,float),np.asarray(y,float),1.7,4),amb=0,hy=0,col='#a08a6e');nightset(1.0,.8);palace((0,26,0),1.2,True);Lt('POINT',(0,21,2.4),(0,0,0),420,(1,.62,.30),.6);[palm((x,y,0),4.6,i,1.25) for i,(x,y) in enumerate(((-10,23),(10,23),(-14.5,25),(15,25)))];HV=Heaven((0,95,35),1.75);FB=line();MO=Mother();NY=Nur((-.45,2.2,.85),.75,(1,.80,.46),1.,60);NJ=Nur((.55,2.2,.88),.75,(1,.93,.78),1.,60);PB=[(-5.0+.80*i,2.6-.22*(4-i)) for i in range(5)]+[(2.4+.80*i,2.6-.22*i) for i in range(5)]+[(-1.25,1.55)];Lt('AREA',(0,-8,4.),(0,1,.8),210,(.70,.76,1),5.)
+    sandy(6,H=lambda x,y:.05*noise2(np.asarray(x,float),np.asarray(y,float),1.7,4),amb=0,hy=0,col='#a08a6e');nightset(1.0,.8);palace((0,26,0),1.2,True);Lt('POINT',(0,21,2.4),(0,0,0),420,(1,.62,.30),.6);[palm((x,y,0),4.6,i,1.25) for i,(x,y) in enumerate(((-10,23),(10,23),(-14.5,25),(15,25)))];HV=Heaven((0,95,35),1.75);FB=line();MO=Mother();NY=Nur((-.45,2.2,.85),.75,(1,.80,.46),1.,60);NJ=Nur((.55,2.2,.88),.75,(1,.93,.78),1.,60);AN=[math.radians(q) for q in(196,180,165,150,136,-16,0,15,30,44,122)];PB=[(-4.5+.62*i,1.3+.62*i) for i in range(5)]+[(4.7-.56*i,1.2+.56*i) for i in range(5)]+[(-1.25,3.0)];Lt('AREA',(0,-8,4.),(0,1,.8),210,(.70,.76,1),5.)
     def frame(t):
         NY.at(t);NJ.at(t)
-        for i,(a,(x,y)) in enumerate(zip(FB,PB)): a.at(t,(x,y,0),3.1416+(.5 if x>0 else -.5)*.7+.1*S5(i*2.),pit=-.20,yaw=(.4 if x>0 else -.4)*(1-sm(1.,2.4,t+.1*(i%4))),smile=.7,R='chest' if i%3==0 else 'rest')
-        MO.at(t,(1.45,1.65,0),3.1416+.45,pit=-.2,yaw=.3,smile=.7,R='clasp',L='clasp')
-        e=sm(0,DUR,t);HV.at(t,sm(1.4,4.8,t),sm(-.4,1.0,t));camera((0.,-14+1.5*e,2.2),(0,26,9.4+1.2*e),26,16)
+        up=lambda q:sm(1.7,2.9,t+.12*(q%5))
+        for i,(a,(x,y)) in enumerate(zip(FB,PB)): k=up(i);rz=math.atan2(-x*.9,(y-.9));a.at(t,(x,y,0),rz,pit=-.02-.26*k,yaw=.12*S5(i*2.+t*.5),smile=.7,happy=.35*(1-k)*(i%2),big=1.04,R='chest' if i%3==0 else 'clasp' if i%3==1 else 'rest',L='clasp' if i%3==1 else 'rest')
+        k=up(2);MO.at(t,(1.55,3.3,0),-.62,pit=-.02-.26*k,yaw=.08*S5(t*.6),smile=.75,happy=.4*(1-k),R='clasp',L='clasp')
+        e=sm(1.0,4.4,t);HV.at(t,sm(2.2,5.2,t),sm(-.4,1.0,t));camera((0.,-6.5-2.4*e,1.75+.3*e),(0,26,1.0+7.6*e),27,9+20*e,(0,2.2+20*e,1.2))
 elif SH==222:
     hall(4);world(12,230,.5);Lt('SUN',(-5,16,7.5),(0,5,0),3.6,(1,.76,.46),.03);Lt('AREA',(-1,-2.6,3.4),(0,3,1),190,(1,.82,.62),3.);G=ekid();F_=Act(FATH);boxm((-1.9,2.7,.3),(.01,.01,.01),wood,.001);so=sackfull((1.55,2.2,0),1.,.3,open_=True);sackfull((2.15,2.6,0),1.,.9)
     def frame(t): e=t/DUR;k=ges(t,.6,2.9);G.at(t,(.40,1.5,0),-.12,yaw=.05,smile=.6,happy=.0,big=1.12,R=blend('rest','chest',k,-1),roll=.13*sm(.5,1.1,t),pit=-.05);F_.at(t,(-.45,1.72,0),.22,yaw=.10,pit=.06,smile=.6,L=blend('rest','open',k,1));camera((.0,-2.7+.4*e,1.25),(.05,1.6,1.02),38,5,(0,1.6,1))
