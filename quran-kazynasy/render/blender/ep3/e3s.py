@@ -279,6 +279,7 @@ def elog(el,t,walk):
     if LOGGING[0]: ELS.append((t,walk,tuple(el.g.location)))
 exec(open('motion2.py').read())
 exec(open('ep3/kit3.py').read())
+exec(open('ep3/quad.py').read())
 HOL=[]
 def dunes(seed=4,h=1.6,flat=6.,c=(0,0)): return lambda x,y:(h*(.5+.5*np.sin((np.asarray(x,float)*.10+np.asarray(y,float)*.17)+1.6*noise2(np.asarray(x,float),np.asarray(y,float),16,seed,2)))+.05*noise2(np.asarray(x,float),np.asarray(y,float),1.7,4))*np.clip((np.hypot(np.asarray(x,float)-c[0],np.asarray(y,float)-c[1])-flat)/9,0,1)+.03*noise2(np.asarray(x,float),np.asarray(y,float),1.1,seed+2)
 def nightset(k=.85,sun=.75): night(k);Lt('SUN',(-5,-6,9),(0,0,0),sun,(.50,.64,1),.03)
@@ -430,13 +431,13 @@ elif SH in(213,233):
         hall(4,back=False);wl=smat('#e0bd8e',.92,1.4,.3,.02,.14);wallhole(6.4,-4.4,4.4,4.8,(1.0,2.5,1.2,3.0),wl);nightset(.8,.4);moonrise((12,62,22),2.6);gd=plain('#d9a441',.4,20,.2);bd=plain('#7a4f2c',.7,10,.5);[boxm(l,s_,m,.05) for l,s_,m in(((-.55,3.4,.30),(1.9,3.0,.22),bd),((-.55,3.4,.50),(1.75,2.8,.20),cloth('#f3e6cc',1.5)),((-.55,4.95,.80),(2.0,.16,1.3),bd),((-.55,4.86,.98),(1.6,.05,.75),plain('#2f7f86',.7)),((-.55,4.83,.98),(1.3,.04,.50),gd))];[ball((-.55+q*.98,x,.16),.14,gd) for q in(-1,1) for x in(2.0,4.8)];K=Act(PHR,sit=True);bl=boxm((-.55,2.75,.68),(1.86,1.7,.16),cloth('#a5452f',1.4),.07);LP=lamp((1.0,2.9,.62),36);boxm((1.0,2.9,.31),(.55,.55,.62),bd,.03);Lt('AREA',(1.8,5.8,2.6),(-.4,3,.8),40,(.45,.58,1),1.2);Lt('AREA',(-2.4,-1.5,2.8),(-.5,3,1),34,(1,.72,.48),1.8)
         def frame(t): e=t/DUR;k=spring((t-.55)/.75) if t>.55 else 0;br=.02*S5(t*5);LP(t);K.at(t,(-.55,3.45,.60),.10,pit=.30*(1-k)-.03+br,bl=0. if t<.62 else (.0 if 2.25<t<2.36 else 1.),big=1+.30*k,op=.38*ges(t,.75,1.7,.2,.5),smile=-.2,R=blend('lap','chest',sm(.8,1.4,t),-1),L='lap',lean=.10*(1-k)-.02+br,yaw=.35*sm(1.6,2.3,t));camera((.35-.25*e,-1.1+.35*e,1.65),(-.42,3.4,1.25),36,5,(-.55,3.4,1.4))
     else:
-        g_=smat('#7f9360',.95,3,.4,.03,.25);sandy(6,col='#a9a070',sun=(-6,-5,6),e=3.3,elev=10,amb=.42,hc='#8a8aa8',sc=(1,.82,.66));grass(420,(-9,9,-3,11),smat('#8aa35a',.8,9,.1,.01),h=.3);F_=cow7(1.12,'#b8683a');L_=cow7(.46,'#8d7a68');[fadeable(q.g) for q in F_];FP=[(-3.4,4.2,.5),(-1.6,5.4,.2),(.3,4.3,-.2),(2.2,5.3,-.4),(4.1,4.4,-.6),(-2.4,7.6,.3),(1.3,7.8,-.2)];LP_=[rpath((-7.2+1.0*i,(-.4,.7,-.1,1.0,.2,1.3,.7)[i]),(.88,.10),1.05) for i in range(7)];D=Dust(46,'#ece6ee');rn=random.Random(3);Q=[(rn.uniform(-8,8),rn.uniform(-1,12),rn.uniform(0,1),rn.uniform(1.2,2.6)) for _ in range(32)]
+        g_=smat('#7f9360',.95,3,.4,.03,.25);sandy(6,col='#a9a070',sun=(-6,-5,6),e=3.3,elev=10,amb=.42,hc='#8a8aa8',sc=(1,.82,.66));grass(420,(-9,9,-3,11),smat('#8aa35a',.8,9,.1,.01),h=.3);F_=cow7(1.12,'#b8683a');L_=cow7(.46,'#8d7a68');[fadeable(q.g) for q in F_];FP=[(-3.4,5.3,.55),(-.9,5.7,.25),(1.5,5.3,-.2),(4.0,5.6,-.55),(-2.4,8.3,.3),(.4,8.6,-.1),(3.2,8.3,-.35)];LP_=[rpath(((-4.3,-7.0,-2.7,-5.4,-8.1,-4.0,-6.8)[i],(-.3,-.2,1.2,1.3,1.1,2.7,2.6)[i]),(.88,.10),1.05) for i in range(7)];D=Dust(46,'#ece6ee');rn=random.Random(3);Q=[(rn.uniform(-8,8),rn.uniform(-1,12),rn.uniform(0,1),rn.uniform(1.2,2.6)) for _ in range(32)]
         def frame(t):
             e=t/DUR
             for i,(q,(x,y,r_)) in enumerate(zip(F_,FP)): k=1-sm(1.9+.22*i,2.9+.22*i,t);q.at(t,(x,y,0),r_,neck=.55*max(0,S5(t*.6+i)),yaw=.25*S5(t*.6+i*2));fade(q.g,k);D.put(32+i,(x,y-.6,.9+.6*(1-k)),1.5+1.0*(1-k),.9*math.sin(min(1,max(0,(t-1.8-.22*i)/1.9))*3.1416))
             for q,P in zip(L_,LP_): qgo(q,P,t,yaw=.15)
             for i,(x,y,p,r_) in enumerate(Q): q=(t*.12+p)%1;D.put(i,(x+1.5*q,y,.25+.35*q),r_*(.9+.5*q),.34*math.sin(q*3.1416))
-            camera((-.6+.9*e,-6.6+.4*e,1.75),(.1,3,1.15),31,8,(0,2.6,1))
+            camera((-.6+.7*e,-7.2+.4*e,3.0),(-.15,3,.95),30,9,(0,2.6,1))
 elif SH in(214,234):
     if SH==214:
         sandy(6,col='#a9a070',sun=(-6,-5,6),e=3.3,elev=10,amb=.42,hc='#8a8aa8',sc=(1,.82,.66));GE=ear('#7fa83a','#6f9440',.92,1,.10);DE=ear('#c09455','#a9834a',.86,2,.30);gs=[inst(GE,(-1.62+.30*i,.13*((i*3)%4),0),i*.9,1.62+.09*(i%3)) for i in range(7)];ds=[inst(DE,(1.75+.30*(i-3),.13*((i*5)%4),0),.5*S5(i*2.1),1.60+.08*(i%3)) for i in range(7)];gs=[o for o in gs];BG=Wheat(420,(-8,8,3.0,12),[GE],3,(.7,.95));D=Dust(20,'#ece6ee');rn=random.Random(3);Q=[(rn.uniform(-5,5),rn.uniform(1,7),rn.uniform(0,1),rn.uniform(.8,1.8)) for _ in range(20)]
