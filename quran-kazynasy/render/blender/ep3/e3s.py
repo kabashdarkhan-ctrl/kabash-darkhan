@@ -335,7 +335,10 @@ def bedset(loc,rz=0):
 def bg_town(cx,cy,r0,r1,n,skip): town(cx,cy,r0,r1,n,0,skip)
 def fieldset(sunp=(-7,-4,5),seed=6,**k): return sandy(seed,sun=sunp,**k)
 # ---------- shots
-if SH==300:
+if SH==301:
+    sandy(6,sun=(-6,-8,6.5),e=3.6,elev=8,sc=(1,.80,.58));Lt('AREA',(3,-7,4),(0,0,1),200,(1,.86,.70),4.);MO=Mother()
+    def frame(t): MO.at(t,(0,0,0),(0,.8,1.5708,2.6)[int(t)%4],smile=.7,R='clasp',L='clasp');camera((0,-4.2,1.3),(0,0,.84),46,11,(0,0,1))
+elif SH==300:
     sandy(6,sun=(-6,-8,6.5),e=3.6,elev=8,sc=(1,.80,.58));Lt('AREA',(3,-7,4),(0,0,1),260,(1,.86,.70),4.);[palm((x,y,0),4.6,i,1.2) for i,(x,y) in enumerate(((-7.5,9),(7.8,9.5)))];FB=line();MO=Mother()
     PB=[(-3.1+1.24*i,1.2) for i in range(6)]+[(-2.48,-.25),(-1.24,-.25),(1.24,-.25),(2.48,-.25)]+[(.60,-.95)]
     def frame(t):
