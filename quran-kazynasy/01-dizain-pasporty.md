@@ -24,7 +24,7 @@ angels, modern objects, text, letters, logos, watermarks, violence.
 | FATHER | 3 | elderly man, white beard, dark-blue robe, cream head wrap |
 | CARAVANER | 3 | sun-tanned man about 40, black beard, ochre robe, striped head cloth |
 | BROTHERS | 3 | ҚОЛДАНЫЛМАЙДЫ: пайғамбарлығы туралы пікір екі түрлі, 04-файлды қараңыз |
-| SAILOR | 4 | stocky man about 45, grey-streaked beard, faded blue tunic, rolled sleeves |
+| SAILOR | 4 | stocky man about 45, no beard, white wrapped turban, faded blue robe |
 | VILLAGERS | 5 | ordinary men and women, undyed linen, muted browns |
 | MARYAM | 7 | woman seen only from behind, long plain off-white and soft-blue garment |
 | QARUN | 8 | heavy-set man about 50, trimmed dark beard, purple and gold robe, many rings |
