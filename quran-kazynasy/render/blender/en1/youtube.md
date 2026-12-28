@@ -1,4 +1,4 @@
-# 1-серия, ағылшынша нұсқа: YouTube мәтіні (жарияланған жоқ)
+# 1-серия, ағылшынша нұсқа: YouTube мәтіні (2027-01-04 19:00 Алматы уақытына жоспарланды, Metricool id 489564971)
 
 ## Title
 The Young Men of the Cave | Treasures of the Quran, Episode 1 | Family 3D Animation
