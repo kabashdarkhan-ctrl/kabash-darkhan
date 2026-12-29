@@ -1,0 +1,1 @@
+for i in "$@"; do ffmpeg -y -loglevel error -i $i.png -filter_complex "[0]format=gbrp,split[a][b];[b]lutrgb=r='clip((val-225)*8,0,255)':g='clip((val-225)*8,0,255)':b='clip((val-215)*8,0,255)',gblur=sigma=14[c];[a][c]blend=all_mode=screen:all_opacity=.42,format=rgb24" ${i}_b.png; done
